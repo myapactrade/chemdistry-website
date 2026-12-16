@@ -1,0 +1,6 @@
+# Chemdistry · www.chemdistry.com
+User-agent: *
+Allow: /
+Disallow: /quality/
+
+Sitemap: https://www.chemdistry.com/sitemap.xml
