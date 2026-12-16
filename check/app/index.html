@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Car Aircon Hygiene Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, friendly — same voice as the home check
+   IDEA: a car's climate screen giving you a hygiene readout
+   PICTURE: minimal EV dashboard, airflow from the vent strip, magnifier on the coil
+   COLOUR and TYPE: white, airco well® green and blue, black only; Outfit + Karla
+   LAYOUT: phone-width column, one question per screen, sticky nav */
+:root{color-scheme:dark;
+--bg:#2A2D2E;--card:#353839;--paper:#404445;
+--ink:#FFFFFF;--mute:rgba(255,255,255,.66);--line:rgba(255,255,255,.14);--navy:#FF8559;
+--blue:rgba(255,133,89,.14);--sky:rgba(255,133,89,.14);
+--ok:#7AB929;--okbg:rgba(122,185,41,.16);--warn:#F5B83D;--warnbg:rgba(245,184,61,.16);
+--bad:#FF8559;--badbg:rgba(255,133,89,.16)}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:500;margin:0;letter-spacing:-.01em;text-wrap:balance}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../../js/config.js"></script>
+</head>
+<body>
+<style>
+#splash{position:fixed;inset:0;z-index:100;background:#353839;overflow:hidden;transition:opacity .35s ease;font-family:Outfit,system-ui,sans-serif}
+#splash.out{opacity:0;pointer-events:none}
+.ns-blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,133,89,.32),rgba(255,133,89,0) 62%);filter:blur(10px);opacity:0;animation:nsBlob 4.6s ease-out both}
+.ns-blob.b1{left:-30vmax;top:-25vmax}.ns-blob.b2{right:-28vmax;bottom:-22vmax;animation-delay:.2s}
+@keyframes nsBlob{0%{opacity:0;transform:translate(0,0) scale(.85)}40%{opacity:1}100%{opacity:.6;transform:translate(5vmax,4vmax) scale(1.05)}}
+.ns-air{position:absolute;inset:0;width:100%;height:100%}
+.ns-air path{fill:none;stroke:#FF8559;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:0 700;opacity:0;animation:nsAir 3.2s ease-out both}
+@keyframes nsAir{0%{stroke-dasharray:0 700;opacity:0}30%{opacity:.55}100%{stroke-dasharray:700 0;opacity:0}}
+.ns-stage{position:absolute;left:50%;top:44%;width:min(80vw,340px);transform:translate(-50%,-50%);display:grid;justify-items:center;animation:nsZoom 1s cubic-bezier(.7,0,.9,.4) 3.7s both}
+@keyframes nsZoom{0%{transform:translate(-50%,-50%) scale(1);opacity:1;filter:blur(0)}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(9);opacity:0;filter:blur(6px)}}
+.ns-lw{position:relative;overflow:hidden;clip-path:inset(0 100% 0 0);filter:blur(8px);animation:nsReveal 1.4s cubic-bezier(.2,.7,.2,1) .6s both}
+@keyframes nsReveal{to{clip-path:inset(0 0 0 0);filter:blur(0)}}
+.ns-lw img{display:block;width:100%;height:auto;filter:invert(1)}
+.ns-grp{position:absolute;left:0;right:0;bottom:64px;justify-content:center;display:flex;align-items:center;gap:10px;color:#fff;z-index:2;font:700 9.5px/1 Karla,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;opacity:0;transform:translateY(10px);animation:nsIn .6s cubic-bezier(.2,.8,.2,1) 2.4s both}
+.ns-grp img{height:30px;width:auto;filter:invert(1)}
+@keyframes nsIn{to{opacity:1;transform:none}}
+.ns-strands{position:absolute;inset:0;pointer-events:none}
+.ns-s{position:absolute;top:0;bottom:0;transform-origin:50% 50%;opacity:0;animation:nsS .85s cubic-bezier(.5,0,.6,1) both}
+@keyframes nsS{0%{transform:translateX(0) scaleY(0);opacity:0}22%{transform:translateX(0) scaleY(1);opacity:1}100%{transform:translateX(var(--dx)) scaleX(4);opacity:0}}
+.ns-end{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:18px;text-align:center;opacity:0;animation:nsShow .01s linear 3.5s both}
+@keyframes nsShow{to{opacity:1}}
+.ns-title{margin:0;font-weight:600;font-size:clamp(30px,9vw,42px);line-height:1.04;color:#fff;letter-spacing:-.01em}
+.ns-title span{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(24px);animation:nsWord .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nsWord{to{opacity:1;filter:blur(0);transform:none}}
+.ns-bar{width:140px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.ns-bar i{display:block;height:100%;width:0;background:#fff;animation:nsBar 1.9s linear 3.75s both}
+@keyframes nsBar{to{width:100%}}
+.ns-skip{position:absolute;bottom:22px;left:0;right:0;text-align:center;font:600 12px Karla,sans-serif;color:rgba(160,160,160,.85);z-index:2}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<div id="splash" role="presentation">
+ <i class="ns-blob b1"></i><i class="ns-blob b2"></i>
+ <svg class="ns-air" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 520C80 470 120 420 210 430S330 380 420 300" style="animation-delay:.1s"/><path d="M-20 560C90 520 150 470 240 480S350 440 420 360" style="animation-delay:.5s"/><path d="M-20 200C70 240 140 250 220 230S340 260 420 320" style="animation-delay:.95s"/><path d="M420 120C320 160 260 140 180 170S60 150 -20 210" style="animation-delay:1.45s"/><path d="M420 600C330 570 250 600 170 580S50 610 -20 560" style="animation-delay:1.9s"/></svg>
+ <div class="ns-stage">
+  <div class="ns-lw"><img src="img/chemdistry.png" alt="ChemDistry"></div>
+ </div>
+ <div class="ns-strands" id="nss"></div>
+<div class="ns-grp">An <img src="img/apactrade.png" alt="APACTRADE"> business unit</div>
+
+</div>
+<script>{const sp=document.getElementById('splash'),st=document.getElementById('nss');
+ for(let k=0;k<30;k++){const d=document.createElement('i'),o=(k-14.5),w=2+Math.random()*12,L=Math.round(58+Math.random()*30),c=`hsl(16,100%,${L}%)`;d.className='ns-s';d.style.cssText=`left:calc(50% + ${o*1.5}vw);width:${w}px;background:linear-gradient(transparent,${c} 30%,${c} 70%,transparent);--dx:${o*9}vw;animation-delay:${(3.66+Math.random()*.22).toFixed(2)}s`;st.appendChild(d)}
+ let done=false;const end=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+ setTimeout(end,matchMedia('(prefers-reduced-motion: reduce)').matches?900:4700);sp.addEventListener('click',end)}</script>
+<style>
+.app{max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--card);display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 8px}
+.hcontact{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:99px;background:transparent;color:var(--ink);animation:frame 2.2s ease-in-out infinite;font-weight:700;font-size:13.5px;line-height:1.1;text-align:left}
+.logo{display:block;height:34px;width:auto;max-width:44%;filter:invert(1)}
+.logo sup{font-size:9px;margin-left:-4px;align-self:flex-start;margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.prog{display:flex;align-items:center;gap:6px;padding:4px 16px 0}
+.prog i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18);transition:background .3s}
+.prog i.on{background:#FF8559}.prog b{font-size:13px;margin-left:8px;font-weight:600}
+main{flex:1;display:flex;flex-direction:column;padding:16px;min-height:0}
+body.fit .app{height:100vh;height:100dvh;min-height:0}
+.intro{flex:1;display:flex;flex-direction:column;min-height:0}
+.intro .hero{flex:1;min-height:130px;display:flex;flex-direction:column;margin-top:12px}
+.heroimg{flex:1;min-height:0;border-radius:16px;overflow:hidden;position:relative}.hero .heroimg svg{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.heroimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 40%;background:#2C2F30}
+.heroimg canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.intro .title{font-size:clamp(25px,7.4vw,30px);white-space:nowrap;text-align:center}
+.intro .lead{margin-top:2px;text-align:center}
+.intro .actions{margin-top:10px;gap:2px}
+.link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.tlogo{background:#fff;border-radius:12px;padding:3px 8px;box-shadow:0 0 0 1px var(--line);display:flex}.tlogo img{display:block;height:37px;width:auto}
+.endorse{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-family:Outfit;font-weight:700;color:#FF8559}.endorse em{font-style:normal;font-size:11px;font-weight:700;color:#8A5E08;background:#FBEEDC;border:1px dashed #D98A2B;border-radius:6px;padding:1px 6px}
+.recs .endorse{margin:-4px 4px 8px}
+.intro .endorse{font-size:clamp(18px,5.4vw,21px);font-weight:600;line-height:1.15}.intro .endorse em{font-size:12px;font-family:Karla}
+@media (max-height:720px){.cmpw .bbadge{font-size:12px;padding:6px 8px;max-width:48%}.intro .lead{display:none}.sticker{padding:22px 12px 8px}.maskman{width:100px}.smelly video{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);border-radius:50%;object-fit:cover;background:#fff}
+.smelly span{font-size:14px}.intro .gap-note{display:none}}
+.in{animation:in .32s cubic-bezier(.2,.8,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+</style>
+<div class="app">
+<header class="top">
+  <a href="../../" target="_top" aria-label="Chemdistry website"><img class="logo" src="img/chemdistry.png" alt="ChemDistry" width="120" height="36"></a>
+  <button class="hcontact" id="hc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg> Contact service partner</button>
+</header>
+<div class="prog" id="prog" hidden></div>
+
+<style>
+.hero{background:var(--paper);border-radius:20px;padding:8px;overflow:visible;margin-top:22px;box-shadow:0 0 0 1px var(--line);position:relative}
+.hero svg{display:block;width:100%;height:auto;border-radius:16px}
+.kicker{font-size:13px;font-weight:700;color:var(--mute)}
+.lead{color:var(--mute);margin:6px 0 0}.lead b{color:var(--ink)}
+.title{font-size:clamp(28px,8vw,34px);line-height:1.08;margin-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:#FF8559;color:#fff;font-weight:700;font-size:16px;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.wbtn{background:#FF8559;color:#fff;font-size:19px;font-weight:800;letter-spacing:.01em;animation:frame 2.2s ease-in-out infinite,gopulse 1.6s ease-in-out infinite}
+@keyframes gopulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes frame{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.28)}50%{box-shadow:0 0 0 1px rgba(255,133,89,.85),0 0 0 5px rgba(255,133,89,.18)}}.btn.soft{background:var(--blue);color:var(--ink)}.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.legend{display:grid;gap:6px;margin-top:10px;font-size:13px}.legend span{display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.prod{background:var(--paper);border-radius:22px;padding:14px;box-shadow:0 0 0 1px var(--line);margin-top:14px}
+.prod h2{font-size:19px}.prod p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.pitem{background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.pitem .imgs{height:120px;display:flex;align-items:flex-end;justify-content:center;gap:4px}.pitem img{height:100%;width:auto;object-fit:contain}
+.pitem b{font-family:Outfit;font-weight:600;font-size:14px;color:#1A1A1A;line-height:1.15}.pitem span{font-size:12px;color:rgba(36,41,46,.65);line-height:1.25}
+.sticker{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62));color:#fff;border-radius:0 0 16px 16px;padding:30px 12px 11px;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.55);pointer-events:none}
+.maskman{position:absolute;top:8px;right:8px;z-index:4;width:128px;border-top-right-radius:16px;height:auto;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.smelly{position:absolute;top:-8px;right:4px;z-index:4;width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;transform:rotate(9deg);box-shadow:0 10px 24px -10px rgba(0,0,0,.45),inset 0 0 0 3px var(--bad),inset 0 0 0 6px #fff,inset 0 0 0 7px rgba(255,133,89,.35);animation:smelly 3s ease-in-out infinite}
+.smelly span{font:700 17px/1.02 Outfit,system-ui,sans-serif;color:var(--bad);text-align:center;letter-spacing:-.01em}
+@keyframes smelly{0%,100%{transform:rotate(9deg) scale(1)}50%{transform:rotate(5deg) scale(1.06)}}
+.gap{background:rgba(255,133,89,0.1);border-radius:18px;padding:12px 14px;margin-top:10px;animation:gapBg 2.4s ease-in-out infinite;box-shadow:0 0 0 1px var(--line)}
+.gap h2{font-size:18px;line-height:1.15}
+.gap .gaph{font-size:21px}.gaph{white-space:nowrap;text-align:center;font-weight:800!important;color:var(--ink)}
+@keyframes gapP{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.035);opacity:.82}}
+.gap .gap-out>span{background:rgba(0,0,0,.2)}
+@keyframes gapBg{0%,100%{background:rgba(255,133,89,0.1);box-shadow:0 0 0 1px rgba(255,133,89,.18)}50%{background:rgba(255,133,89,0.2);box-shadow:0 0 0 1px rgba(255,133,89,.35),0 0 18px -6px rgba(255,133,89,.45)}}
+.fam{margin-top:8px;background:rgba(0,0,0,.14);border:1px solid rgba(255,133,89,.35);border-radius:14px;padding:2px 8px 8px}.fam .gap-out{margin-top:8px}
+.gap-row{display:grid;grid-template-columns:30px minmax(0,1fr) 24px;gap:10px;align-items:center;margin-top:8px;font-size:15px;line-height:1.2}
+.gi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}.gi.ok,.tick.ok{background:var(--ok)}.gi.bad,.tick.bad{background:var(--bad);animation:pbad 1.3s ease-out infinite}
+.tick{width:24px;height:24px;font-size:13px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.gap-note{margin:10px 0 6px;font-weight:700;font-size:14px;color:var(--mute)}
+.gap-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gap-out>span{border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:8px}
+.warn-h{background:var(--badbg);color:var(--bad)}.warn-d{background:var(--badbg);color:var(--bad)}
+.gap-out b{font-family:Outfit;font-size:16px;font-weight:600;line-height:1.1}.gap-out small{font-size:12px;color:var(--mute);line-height:1.3}
+.cq{list-style:none;padding:0;margin:6px 0 0}.cq li{display:flex;gap:8px;align-items:center;margin:5px 0}
+.stat{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;flex:none}.stat.ok{background:var(--ok)}.stat.warn{background:var(--warn)}.stat.bad{background:var(--bad)}
+button.comp{min-height:44px;padding:4px 0;border-radius:12px}button.comp:active{transform:scale(.96)}
+.tapbtn{width:100%;justify-content:center;margin-top:12px;background:var(--sky);color:var(--navy);box-shadow:0 0 0 1px rgba(255,133,89,.25)}
+.comp.nudge .c{animation:nudge .6s ease-in-out}@keyframes nudge{30%{transform:scale(1.18)}60%{transform:scale(.95)}}
+.rec .note{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px;line-height:1.3}
+.dcard{display:flex;gap:10px;align-items:center;width:100%}.dc{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.trust{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 0 0 1px var(--line)}
+.trust img{height:40px;width:auto}
+.trust-l{font-size:12px;font-weight:700;color:var(--mute);text-align:center;margin-top:14px}
+.models{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.models span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+</style>
+<main id="view"></main>
+
+<style>
+.nav{display:flex;justify-content:space-between;gap:10px;padding:0 16px 10px}
+.pill{min-height:44px;padding:0 16px;border-radius:99px;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.pill:disabled{opacity:.35;pointer-events:none}
+.pill.soft{background:var(--sky);color:var(--navy);box-shadow:0 0 0 1px rgba(255,133,89,.25)}
+.foot .badges img{background:#fff;border-radius:4px;padding:1px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 10px;padding:6px 4px}
+.foot img{height:26px;width:auto;flex:none}.foot .cd{height:34px;filter:brightness(0) invert(1)}.badges{display:flex;align-items:center;gap:8px}.badges img:first-child{height:24px}
+</style>
+<div class="nav" id="nav" hidden>
+  <button class="pill" id="back">‹ Go back</button>
+  <button class="pill" id="next">Next step ›</button>
+</div>
+<footer class="foot"><img class="cd" src="img/airco-well-logo.png" alt="airco well"><span class="badges"><img src="img/tuev.png" alt="TÜV Thüringen: effectiveness tested"><img src="img/gui.png" alt="GUI: air conditioning cleaning in accordance with VDI/ZDK 6032, scientifically tested 2024"><img src="img/ecarf.png" alt="ECARF: allergy-friendly, quality tested"></span></footer>
+<p style="text-align:center;margin:0 0 14px;font-size:13px"><a href="../../" target="_top" style="color:var(--mute)">www.chemdistry.com</a></p>
+</div>
+
+<style>
+.q{font-size:clamp(23px,6.6vw,27px);line-height:1.15;margin-top:auto}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.qhead{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:end;margin-top:auto}
+.qhead .q{margin:0}.art{width:92px;height:92px;border-radius:16px;background:var(--paper);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
+.opts{display:grid;gap:8px}.opts.c2{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border-radius:16px;background:var(--paper);box-shadow:0 0 0 2px var(--line);text-align:left;font-weight:600;font-size:15px;line-height:1.2;transition:box-shadow .15s,background .15s}
+.opt.big{justify-content:center;font-family:Outfit;font-size:20px;font-weight:500;min-height:64px}
+.opt[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);background:var(--sky)}
+.opt .ic{width:30px;height:30px;border-radius:9px;background:var(--card);display:grid;place-items:center;flex:none}
+.opt .box{margin-left:auto;width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--line);flex:none;display:grid;place-items:center}
+.opt[aria-pressed=true] .box{background:var(--ink);box-shadow:none}
+.info{margin-top:12px}
+.cstep .q{font-size:clamp(20px,5.6vw,23px)}.cstep .sub{font-size:13px;margin:3px 0 10px}.cstep .opt{min-height:46px;padding:7px 10px;font-size:14.5px}.cstep .info{margin-top:10px;min-height:44px;font-size:14px}
+.qimg{position:relative;margin:auto 0 12px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--bg);box-shadow:0 0 0 1px var(--line)}.qimg img{display:block;width:100%;height:100%;object-fit:cover}
+.ba{position:absolute;top:8px;left:8px;background:rgba(26,26,26,.75);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}.ba.r{left:auto;right:8px;background:var(--ok)}
+.q2{margin-top:0}
+.cmpw{position:relative;margin:auto 0 10px;height:clamp(150px,calc(100vh - 520px),300px);height:clamp(150px,calc(100dvh - 520px),300px);width:100%;border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line);user-select:none;-webkit-user-select:none}
+.cmpw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.cmpw.fit{background:#1E2122}.cmpw.fit img{object-fit:contain}
+.ca{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cbar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.4);pointer-events:none;z-index:3}
+.cbar b{position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#fff;color:#353839;display:grid;place-items:center;font:700 15px/1 Karla,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.crng{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:6;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.crng::-webkit-slider-thumb{-webkit-appearance:none;width:60px;height:400px}
+.cmpw .ba{z-index:4}.cmpw .bbadge{width:auto;right:auto;max-width:54%;font-size:13.5px;line-height:1.25;padding:8px 10px;z-index:2;background:var(--bad);animation:pbad 1.3s ease-out infinite}
+.cmpw .avid{z-index:2;width:42%}
+.cl{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p));z-index:1;pointer-events:none}
+.lens{position:absolute;left:5%;bottom:5%;width:42%;aspect-ratio:1/1;border-radius:50%;border:5px solid #222;background-size:300%;background-position:45% 52%;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:1}
+.lens::after{content:"";position:absolute;width:40%;height:9px;background:#222;border-radius:5px;left:-30%;bottom:-6%;transform:rotate(-45deg)}
+.bbadge{position:absolute;left:8px;bottom:8px;width:calc(50% - 14px);background:rgba(255,133,89,.92);color:#fff;font-weight:700;font-size:12px;line-height:1.25;padding:6px 8px;border-radius:9px;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+.avid{position:absolute;right:8px;bottom:8px;width:36%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;border:2px solid #fff;box-shadow:0 4px 14px -6px rgba(0,0,0,.6);background:#ddd}
+.nobadge{position:absolute;left:8px;right:8px;bottom:8px;background:var(--ok);color:#fff;font-weight:700;font-size:14px;text-align:center;padding:7px 10px;border-radius:10px;box-shadow:0 4px 12px -6px rgba(0,0,0,.4)}
+.meter{background:var(--paper);border-radius:18px;padding:14px;box-shadow:0 0 0 2px var(--line)}
+.mhead{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;min-height:28px}
+.rng{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;background:transparent;margin:6px 0 0;cursor:pointer;touch-action:pan-y}
+.rng:focus-visible{outline:3px solid var(--navy);outline-offset:2px;border-radius:12px}
+.rng::-webkit-slider-runnable-track{height:12px;border-radius:12px;background:var(--trk)}
+.rng::-moz-range-track{height:12px;border-radius:12px;background:var(--trk)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:#fff;border:4px solid #FF8559;box-shadow:0 3px 10px rgba(36,41,46,.3)}
+.rng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #FF8559}
+.rng.unset::-webkit-slider-thumb{border-color:var(--warn)}.rng.unset::-moz-range-thumb{border-color:var(--warn)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:600}
+.mdesc{margin:2px 0 0 30px;font-size:13px;color:var(--mute);min-height:1.3em}
+.lvopt b{display:block;font-size:16px}.lvopt span span{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:1px}
+.scrollhint{position:fixed;left:50%;bottom:84px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:rgba(255,133,89,.55);color:#fff;display:grid;place-items:center;z-index:20;animation:bob 1.6s ease-in-out infinite;transition:opacity .3s;box-shadow:0 6px 16px -6px rgba(255,133,89,.6)}
+.scrollhint.gone{opacity:0;pointer-events:none}@keyframes bob{50%{transform:translateY(6px)}}
+.levels{display:grid;gap:4px;margin-top:10px}
+.levels button{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:10px;min-height:44px}
+.levels b{display:block;font-size:14px}.levels span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.levels button[aria-pressed=true]{background:var(--sky);box-shadow:inset 0 0 0 2px var(--ink)}
+</style>
+
+<style>
+.hand{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .15s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}.hand.on{opacity:1}.hand svg{display:block;color:#353839;transition:transform .15s}.hand.tap svg{transform:scale(.82) translateY(-3px)}
+.comps{position:relative}
+.report{background:var(--paper);border-radius:20px;padding:14px;box-shadow:0 0 0 1px var(--line)}
+.score{display:flex;align-items:center;gap:14px}
+.ring{width:84px;height:84px;flex:none;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Outfit;font-size:24px;font-weight:600}
+.band-l{font-family:Outfit;font-size:26px;line-height:1.05;font-weight:500}
+.comps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin-top:14px}
+.comp{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;text-align:center;line-height:1.15}
+.comp .c{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative;background:var(--card)}
+.comp .c.p-bad,.rp{animation:pbad 1.3s ease-out infinite}.comp .c.p-warn{animation:pwarn 1.6s ease-out infinite}
+@keyframes pbad{0%{box-shadow:0 0 0 0 rgba(255,133,89,.6)}70%,100%{box-shadow:0 0 0 11px rgba(255,133,89,0)}}
+@keyframes pwarn{0%{box-shadow:0 0 0 0 rgba(245,184,61,.6)}70%,100%{box-shadow:0 0 0 11px rgba(245,184,61,0)}}
+.comp .c.p-bad em,.comp .c.p-warn em{animation:pem 1.3s ease-in-out infinite}@keyframes pem{50%{transform:scale(1.18)}}
+.comp .c em{position:absolute;right:-3px;bottom:-2px;width:17px;height:17px;border-radius:50%;color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center;border:2px solid var(--paper)}
+.recs{background:var(--sky);border-radius:20px;padding:12px;margin-top:12px;color:var(--ink)}
+.recs h2{font-size:20px;margin:2px 4px 10px}
+.rec{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:14px;padding:8px;margin-top:8px;text-align:left;width:100%}
+.rec .n{background:#FF8559;color:#fff;border-radius:10px;display:grid;place-items:center;font-family:Outfit;font-size:20px;position:relative}
+.rec .rt{display:block;font-family:Outfit;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec .rb{min-width:0}.rec .n{align-self:stretch}.rv{display:flex;gap:8px;align-items:center;margin-top:6px}.rv video{width:116px;height:65px;object-fit:cover;border-radius:8px;background:#2C2F30;flex:none}.rv .note{margin:0}
+.svid{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#2C2F30;margin-top:8px}
+.rimg{width:52px;height:64px;object-fit:contain;background:#fff;border-radius:8px}.rec p{margin:2px 0 0;font-size:13px;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--sky)}
+.banner{margin-top:12px;border-radius:14px;padding:10px 12px;font-size:14px;background:var(--warnbg)}
+.actions{display:grid;gap:8px;margin-top:14px}.row2{display:flex;justify-content:space-between;gap:8px}
+.scan{display:grid;place-items:center;gap:14px;margin:auto 0;text-align:center}
+.scan svg{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fd .2s both}
+@keyframes fd{from{opacity:0}}
+.sheet{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 16px 22px;animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.sh h2{font-size:22px}
+.x{width:44px;height:44px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-size:20px;flex:none}
+.card{background:var(--paper);border-radius:16px;padding:12px;box-shadow:0 0 0 1px var(--line);margin-top:8px;font-size:14px}
+.card p{margin:4px 0}.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.hl{background:var(--sky);border-radius:10px;padding:8px 10px;font-weight:700}
+.slot{border:2px dashed var(--line);box-shadow:none;background:transparent}
+.src{font-size:12px;color:var(--mute);margin-top:10px}
+.shint{position:sticky;bottom:10px;left:50%;display:grid;place-items:center;width:46px;height:46px;margin:-46px auto 0;border-radius:50%;background:rgba(255,133,89,.9);color:#fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.shint.on{opacity:1;pointer-events:auto;animation:shp 1.4s ease-in-out infinite}
+@keyframes shp{0%,100%{transform:translateY(0);box-shadow:0 0 0 0 rgba(255,133,89,.55)}50%{transform:translateY(5px);box-shadow:0 0 0 10px rgba(255,133,89,0)}}
+.ben{background:linear-gradient(135deg,rgba(122,185,41,.16),rgba(255,133,89,0.14));border-radius:16px;padding:12px 12px 8px;margin-bottom:8px;box-shadow:0 0 0 1px rgba(122,185,41,.35);animation:benIn .45s cubic-bezier(.2,.8,.2,1) both}
+.benh{margin:0 0 6px;font:700 16px/1.2 Outfit,system-ui,sans-serif;color:var(--navy)}
+.ben ul{list-style:none;margin:0;padding:0}.ben li{display:flex;gap:9px;align-items:flex-start;margin:7px 0;font-size:14.5px;line-height:1.35;opacity:0;transform:translateX(-14px);animation:benLi .45s cubic-bezier(.2,.8,.2,1) both}
+.bi{width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;flex:none;transform:scale(0);animation:benPop .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:inherit}
+@keyframes benIn{from{opacity:0;transform:translateY(10px)}}@keyframes benLi{to{opacity:1;transform:none}}@keyframes benPop{to{transform:scale(1)}}
+.unc{display:flex;gap:8px;align-items:center;background:var(--bad);color:#fff;font-weight:700;font-size:15px;line-height:1.3;border-radius:12px;padding:11px 12px;margin-top:8px}
+.nob{display:flex;gap:8px;align-items:center;background:var(--ok);color:#fff;font-weight:700;font-size:15px;border-radius:12px;padding:10px 12px}
+.lead .btn{margin-bottom:8px}.draw{margin:0;font-size:14px;background:var(--okbg);border-radius:10px;padding:8px 10px}
+#lf{display:grid;gap:10px;margin-top:12px}#lf[hidden]{display:none}#lf label{display:grid;gap:4px;font-weight:700;font-size:14px}
+#lf input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:400;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#2C2F30;color:var(--ink)}
+#lf input:focus-visible{outline:3px solid var(--navy);outline-offset:1px}
+#lf .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}#lf .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--navy)}
+#lf label[hidden]{display:none}.fmsg{margin:0;font-size:14px;font-weight:600}.fmsg.err{color:var(--bad)}.ph{font-size:17px;margin:16px 0 0}.tsph{border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:13px;color:var(--mute);text-align:center}.psub{margin:4px 0 8px;color:var(--mute);font-size:14px}.plink{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-bottom:8px}.plink .pl{display:grid;gap:2px;color:var(--ink);font-size:inherit;white-space:normal}.plink .pl small{color:var(--mute);font-size:12px;font-weight:400}.plink span{color:var(--mute);font-size:13px;white-space:nowrap}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--paper);border-radius:16px;padding:10px;box-shadow:0 0 0 1px var(--line)}
+.flow span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;line-height:1.15;flex:1;text-align:center}.fi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bad)}.fi.ok{background:var(--ok)}.hg{margin:8px 0 0;padding-left:18px}.hg li{margin:6px 0}.hg b{color:var(--ink)}.flow span.bad{color:var(--bad)}.flow i{font-style:normal;color:var(--mute);font-size:20px}
+</style>
+<div id="sheet"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic={
+ car:'<path d="M4 15l1.6-4.6A3 3 0 0 1 8.4 8.4h7.2a3 3 0 0 1 2.8 2l1.6 4.6M4 15h16v3a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-9v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="15.5" r=".6"/><circle cx="16.5" cy="15.5" r=".6"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ road:'<path d="M8 3L5 21M16 3l3 18M12 4v3M12 11v3M12 18v2"/>',
+ nose:'<path d="M12 3c-1 4-4 8-4 11a4 4 0 0 0 8 0c0-3-3-7-4-11z"/>',
+ moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+ wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+ fog:'<path d="M4 9h16M6 13h12M4 17h16"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ temp:'<path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',
+ filter:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
+ coil:'<path d="M4 7h16M4 11h16M4 15h16M4 19h16"/><path d="M4 7v12M20 7v12"/>',
+ fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-6 3-6s2 3-1 6M14 12c4 0 6 1 6 3s-3 2-6-1M12 14c0 4-1 6-3 6s-2-3 1-6M10 12c-4 0-6-1-6-3s3-2 6 1"/>',
+ shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+ recirc:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 5v4h-4M4 19v-4h4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+ cup:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2 2 0 0 1 0 4h-1M8 3v2M12 3v2"/>',
+ paw:'<circle cx="7" cy="10" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="17" cy="10" r="1.6"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z"/>',
+ lung:'<path d="M12 4v8M12 10c-2 0-3-2-5-2-2 1-3 5-3 9 0 2 2 3 4 2l4-3M12 10c2 0 3-2 5-2 2 1 3 5 3 9 0 2-2 3-4 2l-4-3"/>',
+ kid:'<circle cx="12" cy="6" r="2.5"/><path d="M8 21v-6l-2-3 3-2h6l3 2-2 3v6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ wrench:'<path d="M15 4a5 5 0 0 0-6 6l-6 6 3 3 6-6a5 5 0 0 0 6-6l-3 3-3-3z"/>',
+ health:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+ smell:'<circle cx="12" cy="13" r="8"/><path d="M8.5 17c1.2-.9 2.3.9 3.5 0s2.3.9 3.5 0M9 11h1.5M13.5 11H15M9 2.5q1 1 0 2M12 1.5q1 1 0 2M15 2.5q1 1 0 2"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ box:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 14h8"/>',
+ phone:'<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'
+};
+const svg=(n,s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[n]}</svg>`;
+
+const steps=[
+ {id:'model',type:'one',q:'What kind of car do you drive?',sub:'Every car aircon has a cabin filter and a cooling coil.',art:'car',big:true,opts:[['ev','Electric'],['hy','Hybrid'],['ice','Petrol or diesel'],['ot','Not sure']]},
+ {id:'age',type:'one',q:'How old is your car?',sub:'Count from first registration.',art:'cal',opts:[['0','Under 1 year'],['1','1–3 years'],['2','3–5 years'],['3','Over 5 years']]},
+ {id:'use',type:'slide',q:'How much do you drive?',sub:'Think of a typical week.',trk:'linear-gradient(90deg,rgba(255,133,89,0.14),#FF8559)',ends:['Barely','All day'],levels:[['A few trips a week','Mostly weekends or short errands'],['Daily errands','Under 30 minutes a day'],['Daily commute','About an hour a day'],['Long drives','1–3 hours most days'],['On the road all day','3+ hours a day']]},
+ {id:'smell',type:'smell',q:'Any smell when the aircon starts?',sub:'Musty, damp or "old socks", often in the first minutes.',trk:'linear-gradient(90deg,#7AB929,#F5B83D 50%,#FF8559)',ends:['None','Strong'],levels:[['No smell','The air smells neutral'],['Slight smell','A faint musty or damp smell at start-up'],['Strong smell','An obvious "old socks" smell that lingers']]},
+ {id:'signs',type:'multi',q:'Anything else you’ve noticed?',sub:'Tap all that apply.',none:'none',opts:[['overnight','Smell is worse after the car sits overnight','moon'],['weak','Weak airflow from the vents','wind'],['warm','Aircon not as cold as before','temp'],['allerg','Sneezing, itchy eyes or coughing in the car','lung'],['none','No such issues','check']]},
+ {id:'filter',type:'one',q:'When was your cabin air filter last changed?',sub:'It should be changed once a year. Check your service records or app.',cmp:'filter',info:'filter',infoL:'Cabin Filter Replacement (annual standard)',opts:[['0','Within 6 months'],['1','6–12 months ago'],['2','Over 12 months ago'],['3','I don’t know / never']]},
+ {id:'box',type:'one',q:'At that filter change, was the filter box cleaned too?',sub:'With airco well® 998, before the new filter goes in. It’s not in the standard maintenance schedule, so it’s usually skipped.',cmp:'boxv4',afterVid:'img/v998-box.mp4',vidL:'Cleaning the filter box with airco well® 998',info:'box',infoL:'Why should the filter box be cleaned?',opts:[['yes','Yes, it was cleaned'],['no','No, filter swap only'],['dk','I don’t know']]},
+ {id:'coil',type:'one',q:'When was the cooling coil (evaporator) last cleaned?',sub:'Recommended once a year with airco well® 994. It’s not in the standard maintenance schedule.',cmp:'coil',afterVid:'img/v994-spray.mp4',vidL:'How the coil is cleaned with airco well® 994',info:'coil',infoL:'Why should the cooling coil be cleaned?',opts:[['0','Within 6 months'],['1','6–12 months ago'],['2','Over 12 months ago'],['3','I don’t know / never']]},
+ {id:'habits',type:'multi',q:'Anything else about how you use the car?',sub:'Tap all that apply, or skip.',last:true,opts:[['recirc','Recirculate is on most of the time','recirc'],['allergy','A regular passenger has allergies or asthma','lung'],['pets','Pets ride along','paw'],['kids','Kids or seniors ride often','kid']]}
+];
+let A={signs:[],habits:[]},i=-1,last=-2;
+try{localStorage.removeItem('chCar')}catch(e){}
+const save=()=>{try{localStorage.setItem('chCar',JSON.stringify(A))}catch(e){}};
+
+const plume=(x,y,d,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="pl" style="animation-delay:${d}s"><path d="M-9 0C-15-18 6-28-4-46C-12-60 8-72-2-92L14-92C24-72 4-60 12-46C22-28 0-18 9 0Z" fill="url(#plg)"/></g>${[0,1,2].map(k=>`<circle class="sp" r="${1.2+k*.5}" cx="${(k-1)*5}" cy="-4" fill="${k%2?'#7a7040':'#8f9a52'}" style="animation-delay:${d+k*.7}s;--dx:${(k-1)*12}px"/>`).join('')}<path class="st" d="M-6-30q3-4 6 0t6 0" style="animation-delay:${d+.4}s"/></g>`;
+const flyer=()=>{let o='';for(let k=0;k<16;k++){const a=k*Math.PI/8,x=(Math.cos(a)*27).toFixed(1),y=(Math.sin(a)*27).toFixed(1);o+=`<line x1="0" y1="0" x2="${x}" y2="${y}"/><circle cx="${x}" cy="${y}" r="2" fill="#7d93a8" stroke="none"/>`}return o};
+const hand=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-9" y="-12" width="18" height="24" rx="8" fill="#d99c7c"/><path d="M-9-5h18M-9 1h18M-9 7h18" stroke="#b97a5c" stroke-width="1.1"/><ellipse cx="-9" cy="-3" rx="4" ry="7" fill="#e3a98a"/></g>`;
+const HERO=`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Driving towards Marina Bay Sands and the Singapore Flyer. Hands on the wheel, the driver looks unhappy in the mirror as musty air comes out of the aircon vents">
+<style>.pl{transform-box:fill-box;transform-origin:50% 100%;animation:pl 3.6s ease-in infinite;opacity:0}
+@keyframes pl{0%{opacity:0;transform:translateY(4px) scale(.5,.35)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1.5,1.15)}}
+.sp{animation:sp 3.2s linear infinite;opacity:0}@keyframes sp{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-70px)}}
+.st{fill:none;stroke:#7d8240;stroke-width:2;stroke-linecap:round;animation:st 3.6s ease-out infinite;opacity:0}
+@keyframes st{0%{opacity:0;transform:translateY(0)}30%{opacity:.8}100%{opacity:0;transform:translateY(-34px)}}
+.haze{animation:hz 4s ease-in-out infinite}@keyframes hz{50%{opacity:.45}}
+.fly{transform-box:fill-box;transform-origin:center;animation:fly 60s linear infinite}@keyframes fly{to{transform:rotate(360deg)}}
+.near{transform-origin:180px 128px;animation:near 14s ease-in infinite}
+@keyframes near{0%{transform:scale(.9);opacity:0}6%{opacity:1}90%{opacity:1}100%{transform:scale(1.22);opacity:0}}
+.lane{stroke-dasharray:7 9;animation:lane .55s linear infinite}@keyframes lane{to{stroke-dashoffset:-16}}
+.steer{transform-origin:268px 232px;animation:steer 5s ease-in-out infinite}
+@keyframes steer{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.brow{animation:brow 2.6s ease-in-out infinite}@keyframes brow{0%,60%,100%{transform:none}70%,85%{transform:translateY(1.8px)}}
+.face{transform-origin:180px 40px;animation:wince 2.6s ease-in-out infinite}@keyframes wince{0%,60%,100%{transform:none}70%{transform:translateX(-1px) rotate(-3deg)}85%{transform:translateX(1px) rotate(2deg)}}
+.whiff{animation:whiff 2.6s ease-out infinite}@keyframes whiff{0%,50%{opacity:0;transform:translateY(4px)}70%{opacity:.9}100%{opacity:0;transform:translateY(-4px)}}</style>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc0da"/><stop offset=".45" stop-color="#d7e5ef"/><stop offset="1" stop-color="#eef3f6"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db8cc"/><stop offset="1" stop-color="#c3d5e2"/></linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d969f"/><stop offset="1" stop-color="#5d656d"/></linearGradient>
+<linearGradient id="dash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#dfe4e9"/><stop offset="1" stop-color="#c3cbd3"/></linearGradient>
+<linearGradient id="trim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b79c"/><stop offset="1" stop-color="#a8957a"/></linearGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d343c"/><stop offset="1" stop-color="#121519"/></linearGradient>
+<linearGradient id="whl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a727b"/><stop offset=".5" stop-color="#2c3137"/><stop offset="1" stop-color="#0e1013"/></linearGradient>
+<linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3a65a" stop-opacity="0"/><stop offset="1" stop-color="#a3a65a" stop-opacity=".35"/></linearGradient>
+<linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd9e2"/><stop offset="1" stop-color="#9eabb8"/></linearGradient>
+<radialGradient id="plg" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#a7ad4f" stop-opacity=".95"/><stop offset=".5" stop-color="#8d8448" stop-opacity=".6"/><stop offset="1" stop-color="#8b8a55" stop-opacity="0"/></radialGradient>
+<filter id="smoke" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035 .06" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="1.6"/></filter>
+<filter id="far"><feGaussianBlur stdDeviation=".5"/></filter>
+<clipPath id="mir"><rect x="130" y="14" width="100" height="48" rx="10"/></clipPath>
+<pattern id="louv" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#0b0d10"/><rect width="4" height="1.6" fill="#3a4047"/></pattern>
+</defs>
+<rect width="360" height="240" fill="url(#sky)"/>
+<rect x="0" y="128" width="360" height="52" fill="url(#sea)"/>
+<g filter="url(#far)"><g class="near">
+<g fill="#b3c5d4"><rect x="122" y="104" width="10" height="24"/><rect x="134" y="96" width="8" height="32"/><rect x="144" y="108" width="12" height="20"/><rect x="204" y="100" width="9" height="28"/><rect x="215" y="110" width="12" height="18"/></g>
+<g transform="translate(68 128) scale(1.75) translate(-92 -96)"><g transform="translate(92 58)" stroke="#8ea4b8" stroke-width=".9" fill="none"><g class="fly">${flyer()}</g><circle r="27" stroke-width="2.4"/><circle r="4" fill="#8ea4b8"/></g>
+<path d="M92 58L78 96M92 58L106 96" stroke="#8ea4b8" stroke-width="2.2"/><rect x="70" y="93" width="44" height="4" rx="2" fill="#9db1c3"/></g>
+<g transform="translate(234 128) scale(1.5) translate(-208 -96)"><g fill="#8ea4b8"><path d="M214 96L216 60H227L228 96Z"/><path d="M233 96L234 60H245L247 96Z"/><path d="M252 96L252 60H263L266 96Z"/>
+<path d="M208 55Q210 51 217 51H282Q288 51 290 54L290 56Q260 55 208 58Z"/></g>
+<path d="M216 64H227M234 64H245M252 64H263M216 72H227M234 72H245M252 72H263" stroke="#a9bccc" stroke-width="1"/></g>
+</g></g>
+<path d="M0 128H360" stroke="#fff" stroke-width=".8" opacity=".6"/>
+<path d="M172 128H188L380 182H-20Z" fill="url(#road)"/>
+<path class="lane" d="M178 128L70 182M182 128L290 182" stroke="#f4f4f4" stroke-width="2"/>
+<path d="M174 128L-10 182M186 128L370 182" stroke="#e9e9e9" stroke-width="1.5" opacity=".8"/>
+<path d="M60 0L130 0L40 168L14 168Z" fill="url(#glare)"/>
+<path d="M0 0H360V8Q180 20 0 8Z" fill="#cfd5db"/>
+<path d="M0 0H10L30 172H0Z M360 0H350L330 172H360Z" fill="#b8c0c8"/>
+<path d="M180 6V12" stroke="#9aa3ab" stroke-width="5"/>
+<rect x="126" y="10" width="108" height="56" rx="13" fill="#3a4047"/>
+<g clip-path="url(#mir)"><rect x="130" y="14" width="100" height="48" fill="url(#glass)"/>
+<rect x="130" y="44" width="100" height="20" fill="#8f9ba7"/>
+<g class="face"><path d="M150 66Q153 52 180 52Q207 52 210 66Z" fill="#2f4a6b"/>
+<rect x="174" y="48" width="12" height="8" fill="#c98d6e"/>
+<ellipse cx="180" cy="36" rx="15" ry="17.5" fill="#d99c7c"/>
+<ellipse cx="165.5" cy="37" rx="2.5" ry="4" fill="#c98d6e"/><ellipse cx="194.5" cy="37" rx="2.5" ry="4" fill="#c98d6e"/>
+<path d="M165 31Q165 17 180 17Q195 17 195 31Q190 23 180 24Q170 23 165 31Z" fill="#3b2a22"/>
+<g class="brow" stroke="#3b2a22" stroke-width="2.2" stroke-linecap="round"><path d="M170 29.5L177 32"/><path d="M190 29.5L183 32"/></g>
+<path d="M170.5 35.5q2.8-2 5.5 0M184 35.5q2.8-2 5.5 0" fill="none" stroke="#3b2a22" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M178 38.5l-1 5h4.5" fill="none" stroke="#b97a5c" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M175.5 41.5q-1.5-1-1-2.5M184.5 41.5q1.5-1 1-2.5" fill="none" stroke="#b97a5c" stroke-width="1"/>
+<path d="M173 48.5Q180 43.5 187 48.5" fill="none" stroke="#8a4a3a" stroke-width="2" stroke-linecap="round"/>
+<path d="M196 26q2 3 0 4.5q-2-1.5 0-4.5z" fill="#9fd0f0"/></g>
+<path class="whiff" d="M197 42q3-3 6 0t6 0M199 35q3-3 6 0t6 0M151 42q3-3 6 0t6 0" fill="none" stroke="#6f7438" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<path d="M134 18L148 18" stroke="#fff" stroke-width="1.4" opacity=".6"/>
+<g transform="translate(0 76)">
+<path d="M0 92Q180 70 360 92V204H0Z" fill="url(#dash)"/>
+<path d="M0 92Q180 70 360 92" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M0 110Q180 88 360 110V128Q180 106 0 128Z" fill="url(#trim)"/>
+<path d="M36 118Q180 97 324 118" fill="none" stroke="#0b0d10" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M36 116.6Q180 95.6 324 116.6" fill="none" stroke="#fff" stroke-width=".8" opacity=".5"/>
+<g><rect x="8" y="134" width="44" height="26" rx="7" fill="#101215" stroke="#4a5158" stroke-width="2"/><rect x="12" y="138" width="36" height="18" rx="4" fill="url(#louv)"/></g>
+<g><rect x="308" y="134" width="44" height="26" rx="7" fill="#101215" stroke="#4a5158" stroke-width="2"/><rect x="312" y="138" width="36" height="18" rx="4" fill="url(#louv)"/></g>
+<path d="M120 204 L136 150 H224 L240 204Z" fill="#d3d9df"/><rect x="150" y="168" width="60" height="5" rx="2.5" fill="#b9c1c9"/><rect x="156" y="182" width="48" height="18" rx="5" fill="#c4ccd3"/>
+<rect class="haze" x="0" y="20" width="360" height="100" fill="url(#hz)"/>
+<g filter="url(#smoke)">
+${plume(30,138,0,1)}${plume(330,138,1.2,1)}${plume(30,138,1.8,.8)}${plume(330,138,3,.8)}${plume(78,114,.5,1.2)}${plume(112,109,1.8,1.05)}${plume(250,109,.9,1.05)}${plume(288,114,2.3,1.2)}${plume(90,112,2.6,.9)}${plume(270,111,3.2,.9)}
+</g>
+
+</g>
+<g class="steer"><ellipse cx="268" cy="238" rx="58" ry="12" fill="#000" opacity=".25"/>
+<path d="M226 210L196 250H226L240 214Z M310 210L340 250H310L296 214Z" fill="#2f4a6b"/>
+<g transform="translate(268 232)"><circle r="48" fill="none" stroke="url(#whl)" stroke-width="11"/><circle r="48" fill="none" stroke="#fff" stroke-width="1" opacity=".18" transform="translate(0 -2)"/>
+<path d="M-44 4 L-14 8 M44 4 L14 8 M0 16 L0 40" stroke="#3a4047" stroke-width="9" stroke-linecap="round"/>
+<circle r="18" fill="#2a2f35" stroke="#5a626b" stroke-width="2"/><circle r="7" fill="#2b3036"/></g>
+${hand(228,208,-58)}${hand(308,208,58)}
+</g>
+</svg>`;
+
+function intro(){
+ i=-1;last=-2;$('#prog').hidden=true;$('#nav').hidden=true;document.body.classList.add('fit');
+ $('#view').innerHTML=`<div class="intro in">
+ <h1 class="title">Car Aircon Hygiene Check</h1>
+ <p class="lead">Your <b>Cabin Air Hygiene Score</b> in 30 seconds.</p>
+ <div class="hero"><img class="maskman" src="img/mask-man-v3.webp" alt="Driver putting on a face mask because of the smelly aircon" width="280" height="280"><div class="heroimg">${HERO}<video id="hv" src="img/hero.mp4" autoplay muted loop playsinline preload="auto" aria-label="Driving towards Marina Bay Sands and the Singapore Flyer while stale air comes out of the aircon vents"></video></div></div>
+ <div class="gap"><h2 class="gaph" id="gaph">The main problem in car aircons</h2>
+  <div class="gap-row"><span class="gi ok">${svg('filter',17,'#fff')}</span><span><b>Cabin filter</b> gets replaced regularly</span><span class="tick ok">${svg('check',14,'#fff')}</span></div>
+  <div class="fam"><div class="gap-row"><span class="gi bad">${svg('coil',17,'#fff')}</span><span><b>Cooling coil</b> doesn’t get cleaned</span><span class="tick bad">✕</span></div>
+  <div class="gap-out"><span class="warn-h">${svg('health',20)}<b>Unhygienic air</b></span><span class="warn-d">${svg('smell',20)}<b>Bad smells</b></span></div></div>
+ </div>
+ <div class="actions"><button class="btn wbtn" id="go">Start the check →</button>
+ <button class="link" id="how">${svg('info',16)} How car aircon hygiene works</button></div></div>`;
+ const fitOne=el=>{if(!el)return;const go=()=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&f>9){f-=.25;el.style.fontSize=f+'px'}};go();new ResizeObserver(go).observe(el.parentNode);document.fonts&&document.fonts.ready.then(go)};fitOne($('#cap'));fitOne($('#gaph'));
+ const hv=$('#hv');if(hv){hv.muted=true;hv.onerror=()=>hv.remove();hv.addEventListener('playing',()=>{const g=hv.parentNode.querySelector('svg');if(g)g.remove()},{once:true});const p=hv.play();if(p&&p.catch)p.catch(()=>{})}
+ playAll($('#view'));
+ $('#go').onclick=()=>{A={signs:[],habits:[]};save();go(0)};$('#how').onclick=()=>sheet('how');
+}
+
+function bugs(v,c){
+ if(!c)return;const x=c.getContext('2d'),P=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let W=0,H=0,dpr=1,last=0;
+ const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr};
+ const map=(nx,ny)=>{const vw=v.videoWidth||1280,vh=v.videoHeight||720,k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k,ox=(W-dw)*(1-.58),oy=(H-dh)*.4;return[ox+(1-nx)*dw,oy+ny*dh,k]};
+ const vents=[[.45,.68],[.54,.68],[.09,.75],[.45,.68],[.54,.68]];
+ const spawn=()=>{const t=(v.currentTime||0)/(v.duration||5),[vx,vy]=vents[Math.random()*vents.length|0],ny=Math.min(1.02,vy+t*.38);const[px,py,k]=map(vx+(Math.random()-.5)*.04,ny);
+  const ang=-Math.PI/2+(Math.random()-.5)*2.2,sp=(30+Math.random()*60)*k*1.6;
+  P.push({x:px,y:py,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp*.8,life:0,max:2.4+Math.random()*1.6,s:(3+Math.random()*4)*Math.max(.7,k*1.4),r:Math.random()*6.3,vr:(Math.random()-.5)*2,type:Math.random()*3|0})};
+ const draw=b=>{const a=Math.min(1,b.life/.35)*Math.max(0,1-b.life/b.max),g=1+b.life*.9,z=b.s*g;
+  x.save();x.translate(b.x,b.y);x.rotate(b.r);x.globalAlpha=a*.9;x.lineWidth=Math.max(1,z*.16);x.strokeStyle='rgba(255,255,255,.85)';x.fillStyle='rgba(122,185,41,.55)';
+  if(b.type===0){x.beginPath();x.roundRect?x.roundRect(-z*1.3,-z*.45,z*2.6,z*.9,z*.45):x.rect(-z*1.3,-z*.45,z*2.6,z*.9);x.fill();x.stroke();x.beginPath();x.moveTo(-z*.7,0);x.lineTo(z*.7,0);x.strokeStyle='rgba(26,26,26,.35)';x.stroke()}
+  else if(b.type===1){[[0,0],[z*.75,-z*.25],[z*.2,z*.7]].forEach(([dx,dy])=>{x.beginPath();x.arc(dx,dy,z*.5,0,6.3);x.fill();x.stroke()})}
+  else{x.beginPath();x.arc(0,0,z*.6,0,6.3);x.fill();x.stroke();x.beginPath();for(let k=0;k<10;k++){const q=k*.628;x.moveTo(Math.cos(q)*z*.6,Math.sin(q)*z*.6);x.lineTo(Math.cos(q)*z*.95,Math.sin(q)*z*.95)}x.stroke()}
+  x.restore()};
+ fit();new ResizeObserver(fit).observe(c);
+ if(calm){for(let k=0;k<40;k++){spawn();const b=P[k];b.life=.5+Math.random()*1.4;b.x+=b.vx*b.life;b.y+=b.vy*b.life}x.setTransform(dpr,0,0,dpr,0,0);P.forEach(draw);return}
+ let acc=0;const tick=ts=>{if(!c.isConnected)return;const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;acc+=dt*38;while(acc>1){spawn();acc--}
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  for(let k=P.length-1;k>=0;k--){const b=P[k];b.life+=dt;if(b.life>b.max){P.splice(k,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=1+dt*.5;b.vy*=1+dt*.3;b.r+=b.vr*dt;draw(b)}
+  requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+function playAll(root){(root||document).querySelectorAll('video').forEach(v=>{v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');const p=v.play();if(p&&p.catch)p.catch(()=>{})})}
+function go(n){document.body.classList.remove('fit');i=n;render()}
+function prog(){const p=$('#prog');p.hidden=false;p.innerHTML=steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')+`<b>${i+1}/${steps.length}</b>`}
+function answered(s){const v=A[s.id];return s.type==='multi'?(s.last||v.length>0):v!==undefined}
+function render(){
+ const s=steps[i];prog();$('#nav').hidden=false;
+ const head=s.cmp?`<figure class="cmpw${s.fit?' fit':''}" id="cmp" style="--p:50%"><img class="cb" src="img/cmp-${s.cmp}-after.jpg" alt="After: clean"><div class="ca"><img src="img/cmp-${s.cmp}-before.jpg" alt="Before: dirty"></div>${s.beforeBadge?`<span class="bbadge">${s.beforeBadge}</span>`:''}${s.lens?`<div class="cl"><span class="lens" style="background-image:url(img/cmp-${s.cmp}-after.jpg)"></span></div>`:''}${s.afterVid?`<video class="avid" src="${s.afterVid}" autoplay muted loop playsinline aria-label="${s.vidL||''}"></video>`:''}<span class="ba">Before</span><span class="ba r">After</span><i class="cbar"><b>‹ ›</b></i><input type="range" class="crng" id="crng" min="0" max="100" value="50" aria-label="Drag to compare before and after"></figure><h2 class="q q2">${s.q}</h2>`:s.img?`<figure class="qimg"><img src="${s.img}" alt="Before and after: dirty on the left, clean on the right" onerror="this.parentNode.remove()"><span class="ba">Before</span><span class="ba r">After</span>${s.badge?`<span class="nobadge">${s.badge}</span>`:''}${s.beforeBadge?`<span class="bbadge">${s.beforeBadge}</span>`:''}${s.afterVid?`<video class="avid" src="${s.afterVid}" autoplay muted loop playsinline aria-label="How the coil is cleaned with airco well® 994"></video>`:''}</figure><h2 class="q q2">${s.q}</h2>`:s.art?`<div class="qhead"><h2 class="q">${s.q}</h2><div class="art">${svg(s.art,44,'#FF8559')}</div></div>`:`<h2 class="q">${s.q}</h2>`;
+ let body='';
+ if(s.type==='one')body=`<div class="opts c2">${s.opts.map(([v,l])=>`<button class="opt${s.big?' big':''}" data-v="${v}" aria-pressed="${A[s.id]===v}">${l}</button>`).join('')}</div>`;
+ if(s.type==='multi')body=`<div class="opts">${s.opts.map(([v,l,g])=>`<button class="opt" data-v="${v}" aria-pressed="${A[s.id].includes(v)}"><span class="ic">${svg(g,17)}</span>${l}<span class="box">${A[s.id].includes(v)?svg('check',15,'#353839'):''}</span></button>`).join('')}</div>`;
+ if(s.type==='slide'){const lv=A.use;body=`<div class="opts">${s.levels.map(([t,d],k)=>`<button class="opt lvopt" data-lv="${k}" aria-pressed="${lv===k}"><span><b>${t}</b><span>${d}</span></span></button>`).join('')}</div>`}
+ if(s.type==='smell'){const L=s.levels,raw=A.smellRaw,set=raw!==undefined,lv=set?A.smell:null;
+  body=`<div class="meter"><div class="mhead">${svg('nose',20)}<span id="ro">${set?L[lv][0]:'Slide to choose'}</span></div><p class="mdesc" id="rd">${set?L[lv][1]:'Drag or tap anywhere on the bar.'}</p>
+  <input type="range" class="rng${set?'':' unset'}" id="rg" min="0" max="100" step="1" value="${set?raw:50}" style="--trk:${s.trk}" aria-label="${esc(s.q)}">
+  <div class="ends"><span>${s.ends[0]}</span><span>${s.ends[1]}</span></div></div>`}
+ const info=s.info?`<button class="btn soft info" data-info="${s.info}">${svg('info')} ${s.infoL} →</button>`:'';
+ const anim=last!==i;last=i;
+ $('#view').innerHTML=`<div class="${anim?'in':''}${s.cmp?' cstep':''}" style="display:flex;flex-direction:column;flex:1">${head}<p class="sub">${s.sub}</p>${body}${info}<div style="flex:.6"></div></div>`;
+ const cm=$('#cmp');if(cm){const r=$('#crng'),set=v=>{cm.style.setProperty('--p',v+'%');r.value=v};let anim2=null;
+  r.oninput=()=>{if(anim2){cancelAnimationFrame(anim2);anim2=null}set(+r.value)};
+  if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const keys=[[0,50],[700,90],[1500,10],[2200,50]];let t0=null;const step=ts=>{if(!cm.isConnected)return;t0=t0||ts;const t=ts-t0;let k=1;while(k<keys.length-1&&t>keys[k][0])k++;const [a0,v0]=keys[k-1],[a1,v1]=keys[k];const u=Math.min(1,Math.max(0,(t-a0)/(a1-a0))),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;set(v0+(v1-v0)*e);if(t<keys[keys.length-1][0])anim2=requestAnimationFrame(step);else anim2=null};anim2=requestAnimationFrame(step)}}
+ playAll($('#view'));
+ $('#view').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(s,b.dataset.v));
+ $('#view').querySelectorAll('.lvopt').forEach(x=>x.onclick=()=>{const k=+x.dataset.lv;A.use=k;A.useRaw=k*25;save();render();setTimeout(()=>{if(steps[i]===s)go(i+1)},260)});
+ const rg=$('#rg');if(rg){const n=s.levels.length,lvOf=v=>Math.min(n-1,Math.floor(v*n/100));
+  const upd=()=>{const v=+rg.value,l=lvOf(v);A.smellRaw=v;A.smell=l;rg.classList.remove('unset');$('#ro').textContent=s.levels[l][0];$('#rd').textContent=s.levels[l][1];save();navState()};
+  let t;const done=()=>{upd();clearTimeout(t);t=setTimeout(()=>{if(steps[i]===s)go(i+1)},700)};
+  rg.oninput=upd;rg.onchange=done;rg.onpointerup=done}
+ const ib=$('[data-info]');if(ib)ib.onclick=()=>sheet(ib.dataset.info);
+ navState();
+}
+function pick(s,v){
+ if(s.type==='multi'){let a=A[s.id];if(v===s.none)a=a.includes(v)?[]:[v];else{a=a.filter(x=>x!==s.none);a=a.includes(v)?a.filter(x=>x!==v):[...a,v]}A[s.id]=a}
+ else A[s.id]=s.type==='smell'?+v:v;
+ save();render();
+ if(s.type==='multi'&&v===s.none&&A[s.id].includes(v))setTimeout(()=>{if(i===steps.indexOf(s))go(i+1)},260);
+ if(s.type==='one')setTimeout(()=>{if(i===steps.indexOf(s))go(i+1)},260);
+}
+function navState(){const s=steps[i],n=$('#next');n.disabled=!answered(s);n.textContent=s.last?'Show my score ›':'Next step ›';n.classList.toggle('soft',!!s.last)}
+$('#back').onclick=()=>i>0?go(i-1):intro();
+$('#next').onclick=()=>i<steps.length-1?go(i+1):scan();
+
+const cl=x=>Math.max(0,Math.min(1,x));
+function compute(){
+ const age=[0,.25,.5,.75][+A.age],u=(A.use??2)/4,sm=[0,.5,1][A.smell??0],S=A.signs,H=A.habits,h=k=>H.includes(k),g=k=>S.includes(k);
+ const box=A.box==='yes'?0:A.box==='no'?.25:.18;
+ const filt=cl([0,.35,.85,.75][+A.filter]+u*.12+(h('pets')?.1:0));
+ const fbox=cl((A.box==='yes'?0:A.box==='no'?.75:.6)+(+A.filter>=2?.15:0));
+ const coil=cl([0,.3,.75,.85][+A.coil]*.75+sm*.3+age*.15+(g('overnight')?.2:0)+(h('recirc')?.1:0)+u*.1);
+ const odour=cl(sm*.85+(g('overnight')?.3:0)+(h('food')?.1:0));
+ const drain=g('wet')?1:(g('fog')?.3:0);
+ const air=cl((g('weak')?.6:0)+filt*.25+coil*.25);
+ const moist=cl(.2+(h('recirc')?.35:0)+(g('overnight')?.2:0)+[0,.05,.15,.2][+A.coil]);
+ const cool=g('warm')?.8:0;
+ const sens=h('allergy')||h('kids')||g('allerg');
+ const hyg=cl(coil*.7+filt*.3+(g('allerg')?.15:0));
+ const score=Math.round(Math.max(6,Math.min(98,100-(filt*16+fbox*10+coil*30+odour*12+air*8+moist*8+cool*4+hyg*12))));
+ return{score,u,sens,c:[['Cabin filter','filter',filt,'filter'],['Cooling coil','coil',coil,'coil'],['Odour','nose',odour,'odour'],['Air hygiene','health',hyg,'hyg'],['Airflow','fan',air,'air'],['Moisture','fog',moist,'moist'],['Filter box','box',fbox,'fbox'],['Cooling','temp',cool,'cool']]};
+}
+const lvl=x=>x>.6?['bad','!']:x>.33?['warn','!']:['ok','✓'];
+const LV={ok:'Looks fine',warn:'Worth watching',bad:'Needs attention'};
+
+function scan(){
+ document.body.classList.remove('fit');last=-2;$('#prog').hidden=true;$('#nav').hidden=true;
+ $('#view').innerHTML=`<div class="scan in"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--line)" stroke-width="6"/><path d="M27 5a22 22 0 0 1 22 22" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/></svg><h2 style="font-size:20px">Reading your cabin air…</h2></div>`;
+ setTimeout(result,1100);
+}
+function result(){
+ const R=compute(),s=R.score;window.lastScore=s;const _=0,band=s>=75?['Good hygiene','ok']:s>=50?['Moderate hygiene','warn']:['Poor hygiene','bad'];
+ const m=A.model,f=+A.filter,cb=R.c[1][2];
+ const recs=[];
+ const fDue=f>=2?['Due now · book now','bad']:f===1?['Due within the next few months','warn']:['Next in about 12 months','ok'];
+ recs.push({t:'Filter change + 998 box clean',vid:'img/v-box2.mp4',ico:'filter',due:fDue,note:A.box==='yes'?'Keep asking for the 998 add-on at every change.':'Ask for the 998 add-on: it’s not in the standard maintenance schedule.',tags:['Clean filter box','Fresh filter','Less dust'],k:'filter'});
+ const cDue=cb>.6?['Overdue · book now','bad']:cb>.33?['Book within 3 months','warn']:['Next in about 12 months','ok'];
+ recs.push({t:'Coil clean with 994',vid:'img/v-coil2.mp4',ico:'shield',due:cDue,note:'An add-on, not in the standard maintenance schedule.',tags:['No smells','Hygienic air','Full airflow','Less energy use'],k:'coil'});
+ if(A.signs.includes('wet'))recs.push({t:'Aircon drain check',ico:'drop',due:['Book now','bad'],tags:['Wet footwell','Blocked drain'],k:'drain'});
+ if(A.signs.includes('warm'))recs.push({t:'Aircon performance check',ico:'temp',due:['Book a check','warn'],tags:['Cooling power'],k:'cool'});
+ recs.push({t:'Keep the coil dry',ico:'recirc',due:['Free · start today','ok'],tags:['Fresh air','Dry the coil'],k:'habits'});
+ const C=2*Math.PI*36,col=`var(--${band[1]})`;
+ $('#view').innerHTML=`<div class="in">
+ <div class="report"><h2 style="font-size:21px;color:var(--navy)">Your Car Aircon Hygiene Report</h2>
+  <div class="score" style="margin-top:10px"><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--card)" stroke-width="9"/><circle cx="42" cy="42" r="36" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" id="arc" style="transition:stroke-dashoffset 1s ease-out"/></svg><b>${s}%</b></div>
+  <div><div class="band-l" style="color:${col}">${band[0]}</div><div style="font-size:13px;color:var(--mute);margin-top:4px">${esc((steps[0].opts.find(o=>o[0]===m)||['',''])[1])} car · Singapore climate</div></div></div>
+  <div class="comps" id="comps"><span class="hand" id="hand" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V4.5a1.5 1.5 0 0 1 3 0V12M13 11.5a1.5 1.5 0 0 1 3 0V13M16 12a1.5 1.5 0 0 1 3 0v3.5A6.5 6.5 0 0 1 12.5 22h-1a6 6 0 0 1-4.6-2.2L4 16.2a1.6 1.6 0 0 1 2.4-2.1L10 17"/></svg></span>${R.c.map(([l,g,x,k])=>{const [v,sym]=lvl(x);return`<button class="comp" data-c="${k}" aria-label="${l}: ${LV[v]}. Tap to learn more" style="color:${v==='ok'?'var(--mute)':`var(--${v})`}"><span class="c${v==='ok'?'':' p-'+v}" style="background:var(--${v}bg)">${svg(g,18,`var(--${v==='ok'?'mute':v})`)}<em style="background:var(--${v})">${sym}</em></span>${l}</button>`}).join('')}</div>
+  </div>
+ ${R.sens?`<div class="banner"><b>Allergies, asthma, kids or seniors on board.</b> A dirty cooling coil can trigger allergies and asthma, so keep to the yearly 994 coil clean.</div>`:''}
+ <div class="recs"><h2>Recommendation</h2>${recs.map((r,k)=>`<button class="rec" data-rec="${r.k}"><span class="n">${k+1}</span><span class="rb"><b class="rt">${r.t}</b><p style="color:var(--${r.due[1]==='ok'?'ok':r.due[1]})">${r.due[0]}</p>${r.vid?`<span class="rv"><video src="${r.vid}" autoplay muted loop playsinline preload="auto" aria-label="How the product is applied"></video>${r.note?`<span class="note">${r.note}</span>`:''}</span>`:(r.note?`<span class="note">${r.note}</span>`:'')}<span class="tags">${r.tags.map(t=>`<span>${t}</span>`).join('')}</span></span></button>`).join('')}</div>
+ <div class="actions"><button class="btn soft" id="contact">${svg('phone')} Contact a Service Partner →</button>
+ <div class="row2"><button class="pill" id="rb">‹ Go back</button><button class="pill" id="reset">↺ Reset check</button></div></div></div>
+ <button class="scrollhint" id="sh" aria-label="Scroll down for recommendations"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
+ playAll($('#view'));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#arc');if(a)a.style.strokeDashoffset=C*(1-s/100)}));
+ const sh=$('#sh'),chk=()=>{const el=$('#sh');if(!el)return;el.classList.toggle('gone',scrollY+innerHeight>document.documentElement.scrollHeight-140)};
+ window.onscroll=chk;window.onresize=chk;setTimeout(chk,60);sh.onclick=()=>window.scrollBy({top:innerHeight*.7,behavior:'smooth'});
+ {const H=$('#hand'),G=$('#comps'),tg=[...G.querySelectorAll('.comp')].filter((b,k)=>R.c[k][2]>.33);const T=tg.length?tg:[...G.querySelectorAll('.comp')];let n=0,stop=false;
+  const mv=()=>{if(stop||!H.isConnected)return;const b=T[n%T.length].querySelector('.c'),g=G.getBoundingClientRect(),r=b.getBoundingClientRect();H.style.transform=`translate(${r.left-g.left+r.width*.5-18}px,${r.top-g.top+r.height*.55}px)`;setTimeout(()=>{H.classList.add('tap');setTimeout(()=>H.classList.remove('tap'),260)},650);n++;setTimeout(mv,1700)};
+  H.classList.add('on');mv();G.addEventListener('click',()=>{stop=true;H.remove()},{once:true})}
+ $('#contact').onclick=()=>sheet('contact');
+ $('#rb').onclick=()=>go(steps.length-1);
+ $('#reset').onclick=()=>{A={signs:[],habits:[]};save();intro()};
+ $('#view').querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>sheet(b.dataset.rec,R));
+ $('#view').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>sheet('c:'+b.dataset.c,R));
+}
+
+const CONSEQ=()=>`<ul class="cq"><li>${svg('smell',17,'var(--warn)')}Bad smells</li><li>${svg('health',17,'var(--bad)')}Unhygienic air</li><li>${svg('lung',17,'var(--bad)')}Allergy or asthma triggers</li><li>${svg('wind',17,'var(--warn)')}A blocked coil and weaker airflow</li><li>${svg('bolt',17,'var(--warn)')}Higher energy or fuel use</li></ul>`;
+const BOX=`<p>The <b>filter box</b> is the housing the filter sits in. It collects dust, leaves and moisture, and cleaning it is <b>not in the standard maintenance schedule</b>. At every filter change, ask for <b>airco well® 998</b> to clean the box <b>before</b> the new filter goes in. Otherwise the new filter sits in a dirty box.</p>`;
+function filterCard(){
+ return`<div class="card"><p class="hl">Replace the cabin filter <b>once a year</b>. This is the standard most car makers recommend.</p><p>The cabin filter catches dust, pollen and fine particles before the outside air reaches the cooling coil and your face.</p></div>
+ <div class="card" style="background:var(--badbg);box-shadow:0 0 0 1px rgba(255,133,89,.3)"><p style="margin:0 0 6px;color:var(--bad);font-weight:700;font-size:15px">${svg('health',18,'var(--bad)')} Why an old cabin filter is a hygiene risk</p><ul style="margin:0"><li><b>It stops filtering:</b> a clogged filter lets dust, pollen and fine particles through into the cabin.</li><li><b>Mould and bacteria grow on it:</b> in Singapore’s humidity an old filter stays damp, a perfect breeding ground.</li><li><b>Bad smells:</b> a damp, dirty filter is a common cause of musty aircon smells.</li><li><b>Allergy triggers:</b> trapped pollen and spores get blown back into the car.</li><li><b>Weaker airflow and cooling:</b> the fan works harder and the aircon cools less.</li></ul></div>
+ <video class="svid" src="img/v-filter2.mp4" autoplay muted loop playsinline controls preload="auto" aria-label="Replacing the cabin filter"></video>`;
+}
+const COIL=()=>`<div class="nob">${svg('check',18,'#fff')} No removal of the cooling coil necessary: it’s cleaned in place</div><div class="card"><p class="hl">The cooling coil (evaporator) sits behind the dashboard. Every bit of cabin air passes over it, and it’s cold and wet whenever the aircon runs, so mould and bacteria grow on it.</p><p>Worldwide, the cabin filter gets replaced but the coil doesn’t get cleaned. Changing the filter doesn’t clean the coil.</p></div><div class="unc rp">${svg('health',18,'#fff')} An unclean cooling coil is the main source of aircon smells and unhygienic air</div>
+ <div class="card"><p><b>If the coil isn’t cleaned once a year, it can cause:</b></p>${CONSEQ()}</div>
+ <div class="card"><div style="display:flex;gap:10px;align-items:center"><img src="img/994-set.webp" alt="" style="width:110px;height:auto;flex:none;background:#fff;border-radius:10px"><p style="margin:0"><b>Add-on: yearly airco well® 994 coil clean.</b> It’s not in the standard maintenance schedule, so ask your service partner for it.</p></div><video class="svid" src="img/v-coil2.mp4" autoplay muted loop playsinline controls preload="auto" aria-label="How airco well® 994 cleans the cooling coil"></video></div>`;
+const COMP={
+ filter:{t:'Cabin filter',b:()=>filterCard()},
+ coil:{t:'Cooling coil',b:COIL},
+ odour:{t:'Odour',b:()=>`<div class="card"><p class="hl">A musty or "old socks" smell usually comes from mould and bacteria on the cooling coil, and sometimes from a damp, dirty filter box.</p><ul><li>Air fresheners and vent sprays only cover the smell up.</li><li>The smell often comes back after a filter change because the coil wasn’t cleaned.</li><li>Fix: the yearly 994 coil clean, plus the 998 filter box clean at every filter change.</li></ul></div>`},
+ hyg:{t:'Air hygiene',b:()=>`<div class="card"><p class="hl">Mould spores, bacteria and allergens from a dirty coil are blown straight into the cabin, at face height.</p><ul><li>They can trigger allergies and asthma, and they’re hardest on kids and seniors.</li><li>A new filter doesn’t stop what grows behind it, on the coil.</li><li>Fix: the yearly airco well® 994 coil clean.</li></ul></div>`},
+ air:{t:'Airflow',b:()=>`<div class="card"><p class="hl">Dust on the filter and a layer of grime on the coil fins narrow the path for air.</p><ul><li>Less air comes out of the vents, and cooling feels weaker.</li><li>The fan and compressor work harder, which uses more energy or fuel.</li><li>Fix: yearly filter change with the 998 box clean, and the yearly 994 coil clean. TÜV Thüringen tested the airco well® cleaning for increased airflow.</li></ul></div>`},
+ moist:{t:'Moisture',b:()=>`<div class="card"><p class="hl">Singapore’s humidity means the coil is wet almost every time you drive, and it rarely dries out fully.</p><ul><li>Recirculation and foggy windows are signs of moisture building up in the system.</li><li>Moisture plus dust is what mould and bacteria feed on.</li><li>Tip: in the last few minutes of a trip, turn the aircon off but keep the fan running to help dry the coil.</li></ul></div>`},
+ fbox:{t:'Filter box',b:()=>`<div class="card"><p class="hl">The filter box is the housing the cabin filter sits in. Dust, leaves and moisture collect there, and cleaning it is not in the standard maintenance schedule.</p><ul><li>A new filter in a dirty box gets contaminated straight away.</li><li>Fix: at every yearly filter change, ask for the <b>airco well® 998</b> filter box clean <b>before</b> the new filter goes in.</li></ul><div style="display:flex;gap:6px;align-items:flex-end;margin-top:8px"><img src="img/998-can.webp" alt="airco well® 998 Pollen Filter Box Cleaner" style="height:90px;width:auto"><img src="img/998-tool.webp" alt="airco well® 998 applicator" style="height:90px;width:auto"></div><video class="svid" src="img/v-box2.mp4" autoplay muted loop playsinline controls preload="auto" aria-label="How airco well® 998 cleans the filter box"></video></div>`},
+ cool:{t:'Cooling',b:()=>SH.cool()[1]}
+};
+function compSheet(k,R){
+ const c=R.c.find(x=>x[3]===k),[v]=lvl(c[2]);
+ return[COMP[k].t,`<div class="card" style="display:flex;align-items:center;gap:8px"><span class="stat ${v}">${LV[v]}</span><span style="font-size:13px;color:var(--mute)">${Math.round(c[2]*100)}% risk, based on your answers</span></div>${COMP[k].b()}`];
+}
+const SH={
+ how:()=>['How car aircon hygiene works',`<div class="flow"><span class="bad"><em class="fi rp">${svg('filter',18,'#fff')}</em><b>Cabin filter</b></span><i>›</i><span class="bad"><em class="fi rp">${svg('box',18,'#fff')}</em><b>Cabin filter box</b></span><i>›</i><span class="bad"><em class="fi rp">${svg('coil',18,'#fff')}</em><b>Cooling coil</b></span><i>›</i><span><em class="fi ok">${svg('wind',18,'#fff')}</em><b>Your face</b></span></div>
+ <div class="card"><p class="hl" style="background:var(--badbg);color:var(--bad)"><b>Hygiene Gap:</b> cabin filters get changed, but the cabin filter box and the cooling coil don’t get cleaned.</p>
+ <ul class="hg"><li><b>Cabin filter: replace once a year.</b> It clogs with dust, pollen and spores, then smells and lets dirt through.</li>
+ <li><b>Cabin filter box: clean at every filter change (998).</b> Dirt and mould left inside contaminate the new filter straight away.</li>
+ <li><b>Cooling coil: clean once a year (994).</b> It’s wet every time the aircon runs, so mould and bacteria grow on it and blow into the cabin.</li></ul></div>
+ <p class="src">A hygiene check by airco well®.</p>`],
+ filter:()=>['Cabin Filter Replacement (annual standard)',filterCard()],
+ box:()=>['Why should the filter box be cleaned?',`<div class="ben"><p class="benh">Your benefits with airco well® 998</p><ul><li style="animation-delay:0.08s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Fresh filter stays fresh:</b> no dirt or mould left to contaminate it.</span></li><li style="animation-delay:0.20s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>No musty smell</b> coming back after the filter change.</span></li><li style="animation-delay:0.32s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Cleaner, healthier air</b> for you and your passengers.</span></li><li style="animation-delay:0.44s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Longer filter life,</b> so you get full value from every new filter.</span></li></ul></div><div class="card"><p class="hl" style="background:var(--badbg);color:var(--bad)">A new filter inserted into a contaminated filter box gets contaminated quickly too.</p><ul><li><b>Hygiene:</b> mould and bacteria from the dirty box spread onto the fresh filter.</li><li><b>Smell:</b> the musty smell comes back soon after the filter change.</li><li><b>Filter lifespan:</b> dust and grime clog the new filter faster, so it wears out sooner.</li></ul></div>
+ <div class="card" style="display:flex;gap:10px;align-items:center"><span class="gi ok" style="width:40px;height:40px;flex:none">${svg('check',20,'#fff')}</span><p style="margin:0"><b>Think of it like getting dressed:</b> before putting on fresh clothes, you normally take a shower first. A new filter deserves a clean box too.</p></div>
+ <div class="card"><p><b>Add-on: airco well® 998 filter box clean</b>, at every yearly filter change, before the new filter goes in. It’s not in the standard maintenance schedule, so ask for it.</p><video class="svid" src="img/v-box2.mp4" autoplay muted loop playsinline controls preload="auto" aria-label="How airco well® 998 cleans the filter box"></video></div>`],
+ coil:()=>['Why should the cooling coil be cleaned?',`<div class="ben"><p class="benh">Your benefits with airco well® 994</p><ul><li style="animation-delay:0.08s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Odour-free, fresh air</b> from the first minute of every drive.</span></li><li style="animation-delay:0.20s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Hygienic air:</b> mould and bacteria removed from the cooling coil.</span></li><li style="animation-delay:0.32s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Allergy-friendly:</b> fewer triggers for allergies and asthma.</span></li><li style="animation-delay:0.44s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Full airflow and cooling</b> with less energy use.</span></li><li style="animation-delay:0.56s"><span class="bi">${svg('check',14,'#fff')}</span><span><b>Quick add-on:</b> no removal of the cooling coil necessary.</span></li></ul></div>`+COIL()],
+ aw:()=>['What is airco well®?',`<div class="card"><p class="hl">airco well® cleans the parts of your car’s aircon that a filter change doesn’t reach.</p><ul><li><b>998 Filter Box Cleaner:</b> at every yearly filter change, before the new filter goes in.</li><li><b>994 Hygienic Cleaner:</b> once a year, sprayed onto the cooling coil with the AC System Cleaning gun.</li></ul></div><div class="card"><p><b>Tested and certified</b></p><ul><li>TÜV Thüringen: effectiveness tested, with increased airflow from mechanical cleaning</li><li>GUI: air conditioning cleaning tested in accordance with VDI/ZDK 6032 (2024)</li><li>ECARF: allergy-friendly, quality tested</li></ul><div class="trust" style="margin-top:8px"><img src="img/tuev.png" alt="TÜV Thüringen"><img src="img/gui.png" alt="GUI"><img src="img/ecarf.png" alt="ECARF"></div></div>`],
+ habits:()=>['Daily habits that keep the coil dry',`<div class="card"><ul><li>Switch Recirculate off for part of each drive so fresh air flows through the system.</li><li>In the last few minutes of a trip, turn the aircon off but keep the fan running. This helps dry the coil before you park.</li><li>Don’t leave food or wet items like umbrellas and gym bags in the car.</li></ul></div><div class="card"><p>Habits help, but they don’t replace the yearly 994 coil clean and the 998 filter box clean.</p></div>`],
+ drain:()=>['Drainage',`<div class="card"><p class="hl">Water from the coil normally drips out under the car through a drain. A damp footwell can mean the drain is blocked.</p><p>Standing water near the coil makes mould grow much faster, and damp carpet adds its own smell. Get it checked soon.</p></div>`],
+ cool:()=>['Cooling',`<div class="card"><p>Weaker cooling can come from an old filter or a dirty coil, but it can also mean a refrigerant or system issue. A service centre can test the system.</p></div>`],
+ contact:()=>['Contact a Service Partner',`<div class="card lead"><button class="btn" id="lw">I want the Service Partner to contact me</button>
+ <p class="draw"><b>Lucky draw:</b> leave your contact details for a chance to win a free aircon cleaning.</p>
+ <form id="lf" hidden novalidate>
+  <label>Name<input name="name" autocomplete="name"></label>
+  <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+  <label>Email<input name="email" type="email" autocomplete="email"></label>
+  <label class="chk"><input type="checkbox" name="ws" id="ws"><span>I want my actual car workshop to carry this Aircon Cleaning</span></label>
+  <label id="wsf" hidden>Your workshop’s name, address or website<input name="workshop" placeholder="e.g. ABC Motors, Ubi Ave 1"></label>
+  <label class="chk"><input type="checkbox" name="ok"><span>I agree that Chemdistry and its service partners may contact me about this and use my details for the lucky draw.</span></label>
+  <div id="tsw"></div><button class="btn" type="submit">Send my details</button><p class="fmsg" id="fm" role="status"></p></form></div>
+ <h3 class="ph">Service Partners</h3><p class="psub">Service partners that carry airco well® products. Tap a name to open it in Google Maps.</p><a class="card plink" href="https://www.google.com/maps/search/?api=1&query=Tom%27s%20Tyres%20Singapore" target="_blank" rel="noopener"><span class="pl"><b>Tom’s Tyres</b><small>957 Engine Flush and airco well®</small></span><span>Open in Google Maps ›</span></a><a class="card plink" href="https://www.google.com/maps/search/?api=1&query=Tesla%20Singapore" target="_blank" rel="noopener"><span class="pl"><b>Tesla Singapore</b><small>airco well® 994 only</small></span><span>Open in Google Maps ›</span></a><a class="card plink" href="https://www.google.com/maps/search/?api=1&query=Vantage%20Singapore" target="_blank" rel="noopener"><span class="pl"><b>Vantage</b><small>airco well® 998 and 589 Air Sanitiser only</small></span><span>Open in Google Maps ›</span></a>`],
+ details:R=>['Hygiene details',R.c.map(([l,g,x,k])=>{const[v]=lvl(x);return`<button class="card dcard" data-c="${k}"><span class="dc" style="background:var(--${v}bg)">${svg(g,17,`var(--${v==='ok'?'mute':v})`)}</span><span style="flex:1;text-align:left"><b>${l}</b><br><span style="color:var(--mute)">${LV[v]}</span></span><b style="font-size:13px;color:var(--${v==='ok'?'ok':v})">${Math.round(x*100)}% risk ›</b></button>`}).join('')+`<p class="src">This score is an estimate based on your answers, not a lab test.</p>`]
+};
+
+function sheet(k,R){
+ const [t,b]=k.startsWith('c:')?compSheet(k.slice(2),R):SH[k](R);const box=$('#sheet');
+ box.innerHTML=`<div class="veil" id="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="grab"></div><div class="sh"><h2>${t}</h2><button class="x" id="xs" aria-label="Close">×</button></div>${b}</div></div>`;
+ const close=()=>{box.innerHTML='';document.removeEventListener('keydown',esck)};const esck=e=>{if(e.key==='Escape')close()};
+ document.addEventListener('keydown',esck);
+ $('#xs').onclick=close;box.querySelectorAll('.sheet [data-c]').forEach(b=>b.onclick=()=>sheet('c:'+b.dataset.c,R));$('#veil').onclick=e=>{if(e.target.id==='veil')close()};$('#xs').focus();if(k==='contact')bindLead();
+ const sh=box.querySelector('.sheet');playAll(sh);
+ const ar=document.createElement('button');ar.className='shint';ar.setAttribute('aria-label','Scroll down');ar.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';sh.appendChild(ar);
+ const chk=()=>{const more=sh.scrollHeight-sh.clientHeight-sh.scrollTop>40;ar.classList.toggle('on',more)};ar.onclick=()=>sh.scrollBy({top:sh.clientHeight*.7,behavior:'smooth'});sh.addEventListener('scroll',chk,{passive:true});chk();setTimeout(chk,400);sh.querySelectorAll('video,img').forEach(m=>m.addEventListener(m.tagName==='VIDEO'?'loadedmetadata':'load',chk));
+}
+function bindLead(){
+ const f=$('#lf'),b=$('#lw'),ws=$('#ws'),m=$('#fm');
+ const TK0=(window.CHEMDISTRY_CONFIG||{}).turnstileSiteKey,LIVE=/(^|\.)chemdistry\.com$/.test(location.hostname),TK=LIVE?TK0:'';let tsId=null;
+ if(TK0&&!LIVE){const w=$('#tsw');w.className='tsph';w.textContent='Security check (Cloudflare Turnstile) appears here on chemdistry.com'}
+ const tsRender=()=>{if(TK&&window.turnstile&&tsId===null)tsId=turnstile.render('#tsw',{sitekey:TK,theme:'dark'})};
+ if(TK&&!window.turnstile&&!document.getElementById('tsjs')){const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=()=>{if(!f.hidden)tsRender()};document.head.appendChild(sc)}
+ b.onclick=()=>{f.hidden=false;b.hidden=true;tsRender();f.querySelector('input').focus()};
+ ws.onchange=()=>{$('#wsf').hidden=!ws.checked};
+ f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+  if(!(d.name||'').trim()||!(d.phone||'').trim()||!/^\S+@\S+\.\S+$/.test(d.email||'')||!d.ok){m.textContent='Please fill in your name, phone number and a valid email, and tick the consent box.';m.className='fmsg err';return}
+  const tok=TK&&window.turnstile&&tsId!==null?turnstile.getResponse(tsId):'';if(TK&&!tok){m.textContent='Please complete the security check above the button.';m.className='fmsg err';return}
+  m.textContent='Sending…';m.className='fmsg';
+  try{const r=await fetch('https://formspree.io/f/xljndvdn',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({_subject:'Aircon check lead from chemdistry.com',form:'aircon-check',name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),wantsOwnWorkshop:d.ws?'yes':'no',workshop:d.ws?(d.workshop||'').trim():'',score:window.lastScore??'',consent:'yes',...(tok?{'cf-turnstile-response':tok}:{})})});
+   if(!r.ok)throw 0;
+   f.innerHTML='<p class="hl">Thank you! A service partner will contact you, and you’re in the lucky draw.</p>'}
+  catch(err){m.textContent='Sorry, we couldn’t send your details right now. Please contact one of the Service Partners below.';m.className='fmsg err'}}
+}
+$('#hc').onclick=()=>sheet('contact');
+document.addEventListener('touchstart',()=>playAll(),{once:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)playAll()});
+intro();
+}
+</script>
+<style id="layout-fix">
+/* Layout fix 2026-12-13: logo at its real proportions; the app never squeezes content over the
+   footer. The fit script below scales the whole app down so each step fits one screen. */
+.top>a{flex:none;display:block;line-height:0}
+.logo{max-width:none;height:34px;width:auto}
+.hcontact{flex:0 1 auto;min-width:0}
+.app{height:auto;min-height:100vh;min-height:100dvh}
+main,.intro{min-height:auto}
+.foot{flex-wrap:wrap;row-gap:8px}
+.foot .badges{flex-wrap:wrap;justify-content:flex-end}
+</style>
+<script id="fit-script">
+/* Fit to one screen: measure the step's natural height and scale the app (CSS zoom) so it fits
+   the frame exactly, keeping proportions. Re-runs on every step change and on resize. */
+(function(){
+  var app=document.querySelector('.app'); if(!app) return;
+  var busy=false, MIN=0.55;
+  function fit(){
+    busy=true;
+    var vw=document.documentElement.clientWidth, vh=window.innerHeight, w=Math.min(vw,440), f=1;
+    for(var i=0;i<3;i++){
+      app.style.zoom=f; app.style.maxWidth='none'; app.style.width=(w/f)+'px'; app.style.minHeight='0px';
+      var H=app.scrollHeight*f;          // visual height of the content at this scale
+      var nf=Math.max(MIN,Math.min(1,f*(vh-2)/H));
+      if(Math.abs(nf-f)<0.005){f=nf;break;} f=nf;
+    }
+    app.style.zoom=f; app.style.width=(w/f)+'px'; app.style.minHeight=(vh/f)+'px';
+    // Only if a very long step still does not fit at the smallest scale, let it scroll instead of cutting it off
+    var over=app.scrollHeight*f>vh+2; document.documentElement.style.overflowY=over?'auto':'hidden'; document.body.style.overflowY=over?'auto':'hidden';
+    document.documentElement.style.setProperty('--fit',f);
+    requestAnimationFrame(function(){busy=false;});
+  }
+  var t; function soon(){ if(busy) return; cancelAnimationFrame(t); t=requestAnimationFrame(fit); }
+  window.addEventListener('resize',soon); window.addEventListener('load',soon);
+  new MutationObserver(soon).observe(app,{childList:true,subtree:true});
+  document.addEventListener('load',function(e){ if(e.target.tagName==='IMG') soon(); },true);
+  fit();
+})();
+</script>
+</body>
+</html>

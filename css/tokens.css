@@ -1,0 +1,106 @@
+/* =========================================================
+   Chemdistry design tokens
+   Layer 1: primitives  ·  Layer 2: brand  ·  Layer 3: semantic
+   To reskin for Team APAC or APACTRADE, override Layer 2 only.
+   ========================================================= */
+
+:root {
+  /* ---------- 1. Primitives ---------- */
+  --onyx-950: #1c1e1f;
+  --onyx-900: #252829;
+  --onyx-700: #353839; /* brand Onyx */
+  --onyx-500: #6b7071;
+  --onyx-300: #a9adae;
+  --onyx-100: #e6e7e7;
+  --paper:    #f4f2ee;
+  --white:    #ffffff;
+
+  --coral-700: #b8471f; /* coral text on light backgrounds (AA) */
+  --coral-500: #ff8559; /* brand Coral */
+  --coral-300: #ffb396;
+  --coral-100: #ffe4d9;
+
+  /* ---------- 2. Brand layer (override per site) ---------- */
+  --brand-bg:          var(--onyx-950);
+  --brand-surface:     var(--onyx-900);
+  --brand-surface-2:   var(--onyx-700);
+  --brand-ink:         var(--paper);
+  --brand-accent:      var(--coral-500);
+  --brand-accent-ink:  var(--coral-700);
+  --brand-on-accent:   var(--onyx-700); /* white on coral fails contrast */
+
+  --font-display: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body:    "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --display-width:  100;  /* Team APAC: 125 */
+  --display-weight: 600;  /* Team APAC: 800 */
+  --radius:         4px;  /* Team APAC: 24px */
+  --motion-scale:   1;    /* Team APAC: 1.5 */
+
+  /* ---------- 3. Semantic tokens ---------- */
+  --color-bg:         var(--brand-bg);
+  --color-surface:    var(--brand-surface);
+  --color-surface-2:  var(--brand-surface-2);
+  --color-text:       var(--brand-ink);
+  --color-text-muted: var(--onyx-300);
+  --color-line:       rgba(244, 242, 238, 0.14);
+  --color-accent:     var(--brand-accent);
+  --color-on-accent:  var(--brand-on-accent);
+  --color-focus:      var(--brand-accent);
+
+  /* Light sections */
+  --light-bg:    var(--paper);
+  --light-text:  var(--onyx-700);
+  --light-muted: var(--onyx-500);
+  --light-line:  var(--onyx-100);
+  --light-accent-text: var(--brand-accent-ink);
+
+  /* Type scale (fluid) */
+  --step-hero:  clamp(3rem, min(13.5vw, 16svh), 10rem);
+  --step-h1:    clamp(2.5rem, 6vw, 5rem);
+  --step-h2:    clamp(1.75rem, 3.6vw, 3rem);
+  --step-h3:    clamp(1.25rem, 2vw, 1.5rem);
+  --step-lead:  clamp(1.125rem, 1.6vw, 1.375rem);
+  --step-body:  1.0625rem;
+  --step-small: 0.875rem;
+  --step-label: 0.75rem;
+
+  --leading-tight: 0.92;
+  --leading-snug:  1.2;
+  --leading-body:  1.6;
+  --tracking-label: 0.12em;
+
+  /* Space (8px grid) */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+  --space-12: 6rem;
+  --space-16: 8rem;
+  --section-pad: clamp(4rem, 10vw, 9rem);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --max-width: 90rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: calc(150ms * var(--motion-scale));
+  --dur-base: calc(300ms * var(--motion-scale));
+  --dur-slow: calc(600ms * var(--motion-scale));
+  --dur-reveal: calc(900ms * var(--motion-scale));
+
+  /* Layers */
+  --z-header: 50;
+  --z-menu: 60;
+
+  --header-h: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-scale: 0.01;
+  }
+}

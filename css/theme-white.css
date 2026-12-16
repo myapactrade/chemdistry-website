@@ -1,0 +1,57 @@
+/* =========================================================
+   Chemdistry · white theme (design variant)
+   Loaded after styles.css. White background, Onyx #353839 for
+   headlines and text, Coral #FF8559 for highlights and elements.
+   ========================================================= */
+:root {
+  --brand-bg:         #ffffff;
+  --brand-surface:    #f6f5f3;
+  --brand-surface-2:  #eeece8;
+  --brand-ink:        var(--onyx-700);
+  --brand-accent:     var(--coral-500);
+  --brand-on-accent:  var(--onyx-700);
+
+  --color-text-muted: #5f6466;
+  --color-line:       rgba(53, 56, 57, 0.14);
+
+  --light-bg:    #f6f5f3;
+  --light-text:  var(--onyx-700);
+  --light-muted: #5f6466;
+  --light-line:  rgba(53, 56, 57, 0.12);
+  --light-accent-text: var(--coral-700);
+  color-scheme: light;
+}
+body { background: #fff; color: var(--onyx-700); }
+
+/* Headlines in Onyx, highlights in Coral */
+h1, h2, h3, h4, .hero__title, .page-hero__title, .section-title, .cta-band__title, .contact-cta__title { color: var(--onyx-700); }
+.accent, .hero__title .accent, .section-title .accent, .page-hero__title .accent { color: var(--coral-500); }
+
+/* Header */
+.site-header, .site-header.is-scrolled { color: var(--onyx-700); }
+.site-header.is-scrolled { box-shadow: 0 1px 0 var(--color-line); }
+.mobile-menu { background: #fff; color: var(--onyx-700); }
+.lang-switch a { text-shadow: none; }
+
+/* Hero: keep the film, lighten it so Onyx text reads on top */
+.hero__media { background: #fff; }
+.hero__video.is-ready { opacity: 0.35; }
+.hero__fluid { opacity: 0.45; }
+.page-hero__media img { opacity: 0.3; }
+
+/* Cards, frames and media */
+.media-frame { background: var(--brand-surface); }
+.media-frame__caption { color: #fff; }
+.person-card__pic, .ba__box { background: var(--brand-surface); }
+.group-card--current { background: var(--onyx-700); color: #fff; border-color: var(--onyx-700); }
+.group-card--current h3 { color: #fff; }
+.btn--dark { background: var(--onyx-700); color: #fff; }
+.cta-band :focus-visible { outline-color: var(--onyx-700); }
+
+/* Footer and apactrade bar stay dark Onyx as the closing element */
+.site-footer { background: var(--onyx-700); color: #f4f2ee; --color-text: #f4f2ee; --color-text-muted: #c3c6c7; --color-line: rgba(244, 242, 238, 0.16); }
+.site-footer h2, .site-footer h3 { color: #f4f2ee; }
+.group-bar { background: #2c2f30; color: #c3c6c7; --color-text: #f4f2ee; }
+
+/* Aircon check frame */
+.check-frame__app iframe, .check-frame__app { background: #2a2d2e; }
