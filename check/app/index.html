@@ -287,7 +287,7 @@ button.comp{min-height:44px;padding:4px 0;border-radius:12px}button.comp:active{
 @keyframes benIn{from{opacity:0;transform:translateY(10px)}}@keyframes benLi{to{opacity:1;transform:none}}@keyframes benPop{to{transform:scale(1)}}
 .unc{display:flex;gap:8px;align-items:center;background:var(--bad);color:#fff;font-weight:700;font-size:15px;line-height:1.3;border-radius:12px;padding:11px 12px;margin-top:8px}
 .nob{display:flex;gap:8px;align-items:center;background:var(--ok);color:#fff;font-weight:700;font-size:15px;border-radius:12px;padding:10px 12px}
-.lead .btn{margin-bottom:8px}.draw{margin:0;font-size:14px;background:var(--okbg);border-radius:10px;padding:8px 10px}
+.lead .btn{margin-bottom:8px}.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 #lf{display:grid;gap:10px;margin-top:12px}#lf[hidden]{display:none}#lf label{display:grid;gap:4px;font-weight:700;font-size:14px}
 #lf input:not([type=checkbox]){font:inherit;font-size:16px;font-weight:400;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#2C2F30;color:var(--ink)}
 #lf input:focus-visible{outline:3px solid var(--navy);outline-offset:1px}
@@ -629,16 +629,15 @@ const SH={
  drain:()=>['Drainage',`<div class="card"><p class="hl">Water from the coil normally drips out under the car through a drain. A damp footwell can mean the drain is blocked.</p><p>Standing water near the coil makes mould grow much faster, and damp carpet adds its own smell. Get it checked soon.</p></div>`],
  cool:()=>['Cooling',`<div class="card"><p>Weaker cooling can come from an old filter or a dirty coil, but it can also mean a refrigerant or system issue. A service centre can test the system.</p></div>`],
  contact:()=>['Contact a Service Partner',`<div class="card lead"><button class="btn" id="lw">I want the Service Partner to contact me</button>
- <p class="draw"><b>Lucky draw:</b> leave your contact details for a chance to win a free aircon cleaning.</p>
  <form id="lf" hidden novalidate>
-  <label>Name<input name="name" autocomplete="name"></label>
-  <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
-  <label>Email<input name="email" type="email" autocomplete="email"></label>
-  <label class="chk"><input type="checkbox" name="ws" id="ws"><span>I want my actual car workshop to carry this Aircon Cleaning</span></label>
+  <p class="psub" style="margin:0">We only ask for your email address.</p>
+  <label>Email<input name="email" type="email" autocomplete="email" required></label>
+  <label class="chk"><input type="checkbox" name="ws" id="ws"><span>I want my automotive workshop to carry this Aircon Cleaning System.</span></label>
   <label id="wsf" hidden>Your workshop’s name, address or website<input name="workshop" placeholder="e.g. ABC Motors, Ubi Ave 1"></label>
-  <label class="chk"><input type="checkbox" name="ok"><span>I agree that Chemdistry and its service partners may contact me about this and use my details for the lucky draw.</span></label>
-  <div id="tsw"></div><button class="btn" type="submit">Send my details</button><p class="fmsg" id="fm" role="status"></p></form></div>
- <h3 class="ph">Service Partners</h3><p class="psub">Service partners that carry airco well® products. Tap a name to open it in Google Maps.</p><a class="card plink" href="https://www.google.com/maps/search/?api=1&query=Tom%27s%20Tyres%20Singapore" target="_blank" rel="noopener"><span class="pl"><b>Tom’s Tyres</b><small>957 Engine Flush and airco well®</small></span><span>Open in Google Maps ›</span></a><a class="card plink" href="https://www.google.com/maps/search/?api=1&query=Tesla%20Singapore" target="_blank" rel="noopener"><span class="pl"><b>Tesla Singapore</b><small>airco well® 994 only</small></span><span>Open in Google Maps ›</span></a><a class="card plink" href="https://www.google.com/maps/search/?api=1&query=Vantage%20Singapore" target="_blank" rel="noopener"><span class="pl"><b>Vantage</b><small>airco well® 998 and 589 Air Sanitiser only</small></span><span>Open in Google Maps ›</span></a>`],
+  <label class="hp" aria-hidden="true">Leave this empty<input name="_gotcha" tabindex="-1" autocomplete="off"></label>
+  <label class="chk"><input type="checkbox" name="ok"><span>I agree that Chemdistry and its service partners may contact me by email about this.</span></label>
+  <div id="tsw"></div><button class="btn" type="submit">Send</button><p class="fmsg" id="fm" role="status"></p></form></div>
+ <div id="plist"><h3 class="ph">Authorised Partners</h3><p class="psub">See all authorised partners in Singapore on the Chemdistry website.</p><a class="card plink" href="https://www.chemdistry.com/about/#partners" target="_top"><span class="pl"><b>All authorised partners</b><small>With Google Maps links for each one</small></span><span>Open ›</span></a></div>`],
  details:R=>['Hygiene details',R.c.map(([l,g,x,k])=>{const[v]=lvl(x);return`<button class="card dcard" data-c="${k}"><span class="dc" style="background:var(--${v}bg)">${svg(g,17,`var(--${v==='ok'?'mute':v})`)}</span><span style="flex:1;text-align:left"><b>${l}</b><br><span style="color:var(--mute)">${LV[v]}</span></span><b style="font-size:13px;color:var(--${v==='ok'?'ok':v})">${Math.round(x*100)}% risk ›</b></button>`}).join('')+`<p class="src">This score is an estimate based on your answers, not a lab test.</p>`]
 };
 
@@ -658,16 +657,23 @@ function bindLead(){
  if(TK0&&!LIVE){const w=$('#tsw');w.className='tsph';w.textContent='Security check (Cloudflare Turnstile) appears here on chemdistry.com'}
  const tsRender=()=>{if(TK&&window.turnstile&&tsId===null)tsId=turnstile.render('#tsw',{sitekey:TK,theme:'dark'})};
  if(TK&&!window.turnstile&&!document.getElementById('tsjs')){const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=()=>{if(!f.hidden)tsRender()};document.head.appendChild(sc)}
- b.onclick=()=>{f.hidden=false;b.hidden=true;tsRender();f.querySelector('input').focus()};
+ b.onclick=()=>{f.hidden=false;b.hidden=true;const pl=$('#plist');if(pl)pl.remove();tsRender();f.querySelector('input').focus()};
  ws.onchange=()=>{$('#wsf').hidden=!ws.checked};
  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
-  if(!(d.name||'').trim()||!(d.phone||'').trim()||!/^\S+@\S+\.\S+$/.test(d.email||'')||!d.ok){m.textContent='Please fill in your name, phone number and a valid email, and tick the consent box.';m.className='fmsg err';return}
+  if((d._gotcha||'').trim()){f.innerHTML='<p class="hl">Thank you!</p>';return}
+  if(!/^\S+@\S+\.\S+$/.test(d.email||'')||!d.ok){m.textContent='Please enter a valid email and tick the consent box.';m.className='fmsg err';return}
   const tok=TK&&window.turnstile&&tsId!==null?turnstile.getResponse(tsId):'';if(TK&&!tok){m.textContent='Please complete the security check above the button.';m.className='fmsg err';return}
   m.textContent='Sending…';m.className='fmsg';
-  try{const r=await fetch('https://formspree.io/f/xljndvdn',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({_subject:'Aircon check lead from chemdistry.com',form:'aircon-check',name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),wantsOwnWorkshop:d.ws?'yes':'no',workshop:d.ws?(d.workshop||'').trim():'',score:window.lastScore??'',consent:'yes',...(tok?{'cf-turnstile-response':tok}:{})})});
-   if(!r.ok)throw 0;
-   f.innerHTML='<p class="hl">Thank you! A service partner will contact you, and you’re in the lucky draw.</p>'}
-  catch(err){m.textContent='Sorry, we couldn’t send your details right now. Please contact one of the Service Partners below.';m.className='fmsg err'}}
+  const sentAt=new Date().toLocaleString('en-SG',{timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'short'})+' (SGT)';
+  try{const cu=window.claude&&window.claude.use;
+   if(cu){/* Claude artifact preview: Formspree is blocked there, so leads go to the artifact's own database */
+    const db=await Promise.race([cu('db'),new Promise(r=>setTimeout(()=>r(null),8000))]);if(!db)throw 0;const us=await cu('user');if(!us)throw 0;const id=await us.id();
+    await db.doc('leads/'+id).set({email:d.email.trim(),wantsOwnWorkshop:!!d.ws,workshop:d.ws?(d.workshop||'').trim():'',consent:true,score:window.lastScore??null,at:new Date().toISOString(),sentAt});
+   }else{
+  const r=await fetch('https://formspree.io/f/xljndvdn',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({_subject:'Aircon check lead from chemdistry.com',form:'aircon-check',email:d.email.trim(),_replyto:d.email.trim(),sentAt,wantsOwnWorkshop:d.ws?'yes':'no',workshop:d.ws?(d.workshop||'').trim():'',score:window.lastScore??'',consent:'yes',...(tok?{'cf-turnstile-response':tok}:{})})});
+   if(!r.ok)throw 0;}
+   f.innerHTML='<p class="hl">Thank you! A service partner will contact you by email.</p>'}
+  catch(err){m.innerHTML='Sorry, we couldn’t send your details right now. Please find an authorised partner on the <a href="https://www.chemdistry.com/about/#partners" target="_top">Authorised Partners</a> page.';m.className='fmsg err'}}
 }
 $('#hc').onclick=()=>sheet('contact');
 document.addEventListener('touchstart',()=>playAll(),{once:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)playAll()});
@@ -694,10 +700,12 @@ main,.intro{min-height:auto}
   function fit(){
     busy=true;
     var vw=document.documentElement.clientWidth, vh=window.innerHeight, w=Math.min(vw,440), f=1;
+    // The results report is meant to scroll (it has its own scroll hint), so keep it at full size
+    var lo=app.querySelector('.report')?1:MIN;
     for(var i=0;i<3;i++){
       app.style.zoom=f; app.style.maxWidth='none'; app.style.width=(w/f)+'px'; app.style.minHeight='0px';
       var H=app.scrollHeight*f;          // visual height of the content at this scale
-      var nf=Math.max(MIN,Math.min(1,f*(vh-2)/H));
+      var nf=Math.max(lo,Math.min(1,f*(vh-2)/H));
       if(Math.abs(nf-f)<0.005){f=nf;break;} f=nf;
     }
     app.style.zoom=f; app.style.width=(w/f)+'px'; app.style.minHeight=(vh/f)+'px';
