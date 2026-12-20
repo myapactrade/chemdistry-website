@@ -7,7 +7,7 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Header: solid on scroll, hide on scroll down ---------- */
+  /* ---------- Header: solid on scroll, always visible ---------- */
   var header = document.querySelector('[data-header]');
   var lastY = window.scrollY;
   var ticking = false;
@@ -16,12 +16,7 @@
     var y = window.scrollY;
     if (header) {
       header.classList.toggle('is-scrolled', y > 24);
-      var menuOpen = document.body.classList.contains('menu-open');
-      if (!menuOpen && y > lastY && y > 400) {
-        header.classList.add('is-hidden');
-      } else {
-        header.classList.remove('is-hidden');
-      }
+      header.classList.remove('is-hidden'); // header always stays visible
     }
     lastY = y;
     ticking = false;
