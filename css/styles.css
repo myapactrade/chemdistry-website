@@ -1506,3 +1506,10 @@ a.chip:hover { border-color: var(--color-accent); color: var(--color-accent); }
   .footer__brand, .footer__brand .footer__tagline { max-width: none; }
   .footer__line { white-space: nowrap; }
 }
+
+/* About · partners: workshops that offer the airco well® car AC cleaning (20 Dec 2026) */
+.partners__row--ac { background: color-mix(in srgb, var(--coral-500) 9%, transparent); box-shadow: inset 3px 0 0 var(--coral-500); }
+.partners__ac { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .45rem; }
+.partners__aclogo { display: inline-flex; align-items: center; background: #fff; border-radius: 6px; padding: 3px 7px; }
+.partners__aclogo img { display: block; height: 22px; width: auto; }
+.partners__badge { display: inline-flex; align-items: center; min-height: 28px; padding: 0 .7rem; border-radius: 99px; background: var(--coral-500); color: #1d1f20; font-size: .85rem; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }

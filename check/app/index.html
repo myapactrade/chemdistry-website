@@ -167,6 +167,7 @@ button.comp{min-height:44px;padding:4px 0;border-radius:12px}button.comp:active{
 
 <style>
 .nav{display:flex;justify-content:space-between;gap:10px;padding:0 16px 10px}
+.nav #next.go{background:#FF8559;color:#fff;font-size:18px;font-weight:800;padding:0 22px;box-shadow:none;animation:frame 2.2s ease-in-out infinite,gopulse 1.6s ease-in-out infinite}.nav #next.go:disabled{opacity:.45;animation:none}.lback{margin-top:4px;justify-self:start}
 .pill{min-height:44px;padding:0 16px;border-radius:99px;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:6px}
 .pill:disabled{opacity:.35;pointer-events:none}
 .pill.soft{background:var(--sky);color:var(--navy);box-shadow:0 0 0 1px rgba(255,133,89,.25)}
@@ -522,7 +523,7 @@ function pick(s,v){
  if(s.type==='multi'&&v===s.none&&A[s.id].includes(v))setTimeout(()=>{if(i===steps.indexOf(s))go(i+1)},260);
  if(s.type==='one')setTimeout(()=>{if(i===steps.indexOf(s))go(i+1)},260);
 }
-function navState(){const s=steps[i],n=$('#next');n.disabled=!answered(s);n.textContent=s.last?'Show my score ›':'Next step ›';n.classList.toggle('soft',!!s.last)}
+function navState(){const s=steps[i],n=$('#next'),m=s.type==='multi';n.disabled=!answered(s);n.textContent=s.last?'Show my score ›':'Next step ›';n.classList.toggle('soft',!!s.last);n.classList.toggle('go',m);n.style.visibility=m?'':'hidden'}
 $('#back').onclick=()=>i>0?go(i-1):intro();
 $('#next').onclick=()=>i<steps.length-1?go(i+1):scan();
 
@@ -636,8 +637,8 @@ const SH={
   <label id="wsf" hidden>Your workshop’s name, address or website<input name="workshop" placeholder="e.g. ABC Motors, Ubi Ave 1"></label>
   <label class="hp" aria-hidden="true">Leave this empty<input name="_gotcha" tabindex="-1" autocomplete="off"></label>
   <label class="chk"><input type="checkbox" name="ok"><span>I agree that Chemdistry and its service partners may contact me by email about this.</span></label>
-  <div id="tsw"></div><button class="btn" type="submit">Send</button><p class="fmsg" id="fm" role="status"></p></form></div>
- <div id="plist"><h3 class="ph">Authorised Partners</h3><p class="psub">See all authorised partners in Singapore on the Chemdistry website.</p><a class="card plink pgo" href="https://www.chemdistry.com/about/#partners" target="_top"><span class="pl"><b>All authorised partners</b><small>With Google Maps links for each one</small></span><span>Open ›</span></a></div>`],
+  <div id="tsw"></div><button class="btn" type="submit">Send</button><p class="fmsg" id="fm" role="status"></p><button class="pill lback" type="button" id="lback">‹ Go back</button></form></div>
+ <div id="plist"><h3 class="ph">Authorised Partners</h3><p class="psub">See all authorised partners in Singapore on the Chemdistry website.</p><a class="card plink pgo" href="https://www.chemdistry.com/about/#partners" target="_blank" rel="noopener"><span class="pl"><b>All authorised partners</b><small>With Google Maps links for each one</small></span><span>Open ›</span></a></div>`],
  details:R=>['Hygiene details',R.c.map(([l,g,x,k])=>{const[v]=lvl(x);return`<button class="card dcard" data-c="${k}"><span class="dc" style="background:var(--${v}bg)">${svg(g,17,`var(--${v==='ok'?'mute':v})`)}</span><span style="flex:1;text-align:left"><b>${l}</b><br><span style="color:var(--mute)">${LV[v]}</span></span><b style="font-size:15px;color:var(--${v==='ok'?'ok':v})">${Math.round(x*100)}% risk ›</b></button>`}).join('')+`<p class="src">This score is an estimate based on your answers, not a lab test.</p>`]
 };
 
@@ -657,6 +658,7 @@ function bindLead(){
  if(TK0&&!LIVE){const w=$('#tsw');w.className='tsph';w.textContent='Security check (Cloudflare Turnstile) appears here on chemdistry.com'}
  const tsRender=()=>{if(TK&&window.turnstile&&tsId===null)tsId=turnstile.render('#tsw',{sitekey:TK,theme:'dark'})};
  if(TK&&!window.turnstile&&!document.getElementById('tsjs')){const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=()=>{if(!f.hidden)tsRender()};document.head.appendChild(sc)}
+ $('#lback').onclick=()=>sheet('contact');
  b.onclick=()=>{f.hidden=false;b.hidden=true;const pl=$('#plist');if(pl)pl.remove();tsRender();f.querySelector('input').focus()};
  ws.onchange=()=>{$('#wsf').hidden=!ws.checked};
  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
@@ -673,7 +675,7 @@ function bindLead(){
   const r=await fetch('https://formspree.io/f/xljndvdn',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({_subject:'Aircon check lead from chemdistry.com',form:'aircon-check',email:d.email.trim(),_replyto:d.email.trim(),sentAt,wantsOwnWorkshop:d.ws?'yes':'no',workshop:d.ws?(d.workshop||'').trim():'',score:window.lastScore??'',consent:'yes',...(tok?{'cf-turnstile-response':tok}:{})})});
    if(!r.ok)throw 0;}
    f.innerHTML='<p class="hl">Thank you! A service partner will contact you by email.</p>'}
-  catch(err){m.innerHTML='Sorry, we couldn’t send your details right now. Please find an authorised partner on the <a href="https://www.chemdistry.com/about/#partners" target="_top">Authorised Partners</a> page.';m.className='fmsg err'}}
+  catch(err){m.innerHTML='Sorry, we couldn’t send your details right now. Please find an authorised partner on the <a href="https://www.chemdistry.com/about/#partners" target="_blank" rel="noopener">Authorised Partners</a> page.';m.className='fmsg err'}}
 }
 $('#hc').onclick=()=>sheet('contact');
 document.addEventListener('touchstart',()=>playAll(),{once:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)playAll()});
